@@ -9,16 +9,16 @@ This guide takes a Rust crate from a backend's contract to typed calls. The [gen
 
 ## Add the dependency and the generator
 
-`rust-convex` is distributed from its Git repository. Depend on a release tag, and install the generator from the same tag so the generated code and the library agree:
+`rust-convex` is on crates.io. Depend on it, and install the generator at the same version so the generated code and the library agree:
 
 ```toml
 [dependencies]
-rust-convex = { git = "https://github.com/markmals/rust-convex", tag = "v0.1.0" }
+rust-convex = "0.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
 ```sh
-cargo install --git https://github.com/markmals/rust-convex --tag v0.1.0 --features codegen --locked rust-convex
+cargo install rust-convex --features codegen --locked
 ```
 
 The client is asynchronous and runs on Tokio. It speaks HTTPS through rustls, so it needs no system OpenSSL.

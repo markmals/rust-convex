@@ -25,15 +25,15 @@ for event in visits {
 
 ## Install
 
-The crate is not on crates.io yet. Depend on a release tag, and install the generator from the same tag:
+Add the library, and install the generator at the same version so the code it writes matches the library:
 
 ```toml
 [dependencies]
-rust-convex = { git = "https://github.com/markmals/rust-convex", tag = "v0.1.0" }
+rust-convex = "0.1"
 ```
 
 ```sh
-cargo install --git https://github.com/markmals/rust-convex --tag v0.1.0 --features codegen --locked rust-convex
+cargo install rust-convex --features codegen --locked
 ```
 
 The client needs a Tokio runtime and uses rustls, so no system OpenSSL is required. The minimum supported Rust version is the `rust-version` in [`Cargo.toml`](Cargo.toml).
