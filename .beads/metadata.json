@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "rust_convex",
+  "project_id": "0d7f3642-1cd2-4b1f-81d7-bddcc6b84ad8"
+}
