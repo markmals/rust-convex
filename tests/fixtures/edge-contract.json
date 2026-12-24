@@ -1,0 +1,1608 @@
+{
+  "formatVersion": 1,
+  "functions": [
+    {
+      "arguments": {
+        "fields": [],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "admin",
+        "stats"
+      ],
+      "name": "default",
+      "path": "admin/stats",
+      "result": {
+        "fields": [
+          {
+            "name": "count",
+            "optional": false,
+            "type": {
+              "kind": "int64"
+            }
+          },
+          {
+            "name": "lastCommit",
+            "optional": false,
+            "type": {
+              "kind": "int64",
+              "semantic": "commitTimestamp"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "source": {
+        "file": "convex/admin/stats.ts",
+        "line": 2
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "value",
+            "optional": false,
+            "type": {
+              "kind": "dynamic"
+            }
+          },
+          {
+            "name": "values",
+            "optional": true,
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "dynamic"
+                },
+                {
+                  "kind": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "action",
+      "module": [
+        "admin",
+        "tools"
+      ],
+      "name": "echo",
+      "path": "admin/tools:echo",
+      "result": {
+        "kind": "dynamic"
+      },
+      "source": {
+        "file": "convex/admin/tools.ts",
+        "line": 7
+      },
+      "typeSource": "dynamic"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "limit",
+            "optional": true,
+            "type": {
+              "kind": "float64"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "admin",
+        "users"
+      ],
+      "name": "list",
+      "path": "admin/users:list",
+      "result": {
+        "element": {
+          "kind": "ref",
+          "name": "tables/trips"
+        },
+        "kind": "array"
+      },
+      "source": {
+        "file": "convex/admin/users.ts",
+        "line": 4
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "auth"
+      ],
+      "name": "isAuthenticated",
+      "path": "auth:isAuthenticated",
+      "result": {
+        "kind": "boolean"
+      },
+      "source": {
+        "file": "convex/auth.ts",
+        "line": 3
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "password",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          },
+          {
+            "name": "username",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "mutation",
+      "module": [
+        "auth"
+      ],
+      "name": "signIn",
+      "path": "auth:signIn",
+      "result": {
+        "kind": "union",
+        "variants": [
+          {
+            "fields": [
+              {
+                "name": "status",
+                "optional": false,
+                "type": {
+                  "kind": "literal",
+                  "value": "complete"
+                }
+              },
+              {
+                "name": "tokens",
+                "optional": false,
+                "type": {
+                  "fields": [
+                    {
+                      "name": "accessToken",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "refreshToken",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "refreshTokenExpiresAt",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    },
+                    {
+                      "name": "userId",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    }
+                  ],
+                  "kind": "object"
+                }
+              }
+            ],
+            "kind": "object"
+          },
+          {
+            "fields": [
+              {
+                "name": "reason",
+                "optional": false,
+                "type": {
+                  "kind": "string"
+                }
+              },
+              {
+                "name": "status",
+                "optional": false,
+                "type": {
+                  "kind": "literal",
+                  "value": "failed"
+                }
+              }
+            ],
+            "kind": "object"
+          }
+        ]
+      },
+      "source": {
+        "file": "convex/auth.ts",
+        "line": 10
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "refreshToken",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "mutation",
+      "module": [
+        "auth"
+      ],
+      "name": "signOut",
+      "path": "auth:signOut",
+      "result": {
+        "kind": "null"
+      },
+      "source": {
+        "file": "convex/auth.ts",
+        "line": 30
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "eventId",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "events"
+      ],
+      "name": "get",
+      "path": "events:get",
+      "result": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "null"
+          },
+          {
+            "fields": [
+              {
+                "name": "_creationTime",
+                "optional": false,
+                "type": {
+                  "kind": "float64"
+                }
+              },
+              {
+                "name": "_id",
+                "optional": false,
+                "type": {
+                  "kind": "id",
+                  "table": "events"
+                }
+              },
+              {
+                "name": "place",
+                "optional": true,
+                "type": {
+                  "fields": [
+                    {
+                      "name": "address",
+                      "optional": true,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "latitude",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    },
+                    {
+                      "name": "longitude",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "placeId",
+                      "optional": true,
+                      "type": {
+                        "kind": "string"
+                      }
+                    }
+                  ],
+                  "kind": "object"
+                }
+              },
+              {
+                "name": "status",
+                "optional": false,
+                "type": {
+                  "kind": "ref",
+                  "name": "Status"
+                }
+              }
+            ],
+            "kind": "object"
+          }
+        ]
+      },
+      "source": {
+        "file": "convex/events.ts",
+        "line": 5
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "paginationOpts",
+            "optional": false,
+            "type": {
+              "fields": [
+                {
+                  "name": "cursor",
+                  "optional": false,
+                  "type": {
+                    "kind": "union",
+                    "variants": [
+                      {
+                        "kind": "null"
+                      },
+                      {
+                        "kind": "string"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "endCursor",
+                  "optional": true,
+                  "type": {
+                    "kind": "union",
+                    "variants": [
+                      {
+                        "kind": "null"
+                      },
+                      {
+                        "kind": "string"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "numItems",
+                  "optional": false,
+                  "type": {
+                    "kind": "float64"
+                  }
+                }
+              ],
+              "kind": "object"
+            }
+          },
+          {
+            "name": "tripId",
+            "optional": false,
+            "type": {
+              "kind": "id",
+              "table": "trips"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "events"
+      ],
+      "name": "list",
+      "path": "events:list",
+      "result": {
+        "fields": [
+          {
+            "name": "continueCursor",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          },
+          {
+            "name": "isDone",
+            "optional": false,
+            "type": {
+              "kind": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "optional": false,
+            "type": {
+              "element": {
+                "fields": [
+                  {
+                    "name": "_id",
+                    "optional": false,
+                    "type": {
+                      "kind": "id",
+                      "table": "events"
+                    }
+                  },
+                  {
+                    "name": "status",
+                    "optional": false,
+                    "type": {
+                      "kind": "ref",
+                      "name": "Status"
+                    }
+                  },
+                  {
+                    "name": "title",
+                    "optional": false,
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                ],
+                "kind": "object"
+              },
+              "kind": "array"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "source": {
+        "file": "convex/events.ts",
+        "line": 40
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "eventId",
+            "optional": false,
+            "type": {
+              "kind": "id",
+              "table": "events"
+            }
+          },
+          {
+            "name": "status",
+            "optional": false,
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "literal",
+                  "value": "cancelled"
+                },
+                {
+                  "kind": "literal",
+                  "value": "completed"
+                },
+                {
+                  "kind": "literal",
+                  "value": "planned"
+                }
+              ]
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "mutation",
+      "module": [
+        "events"
+      ],
+      "name": "setStatus",
+      "path": "events:setStatus",
+      "result": {
+        "kind": "null"
+      },
+      "source": {
+        "file": "convex/events.ts",
+        "line": 60
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "emoji",
+            "optional": true,
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "null"
+                },
+                {
+                  "kind": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "eventId",
+            "optional": false,
+            "type": {
+              "kind": "id",
+              "table": "events"
+            }
+          },
+          {
+            "name": "notes",
+            "optional": true,
+            "type": {
+              "kind": "string"
+            }
+          },
+          {
+            "name": "place",
+            "optional": true,
+            "type": {
+              "fields": [
+                {
+                  "name": "address",
+                  "optional": true,
+                  "type": {
+                    "kind": "string"
+                  }
+                },
+                {
+                  "name": "latitude",
+                  "optional": false,
+                  "type": {
+                    "kind": "float64"
+                  }
+                },
+                {
+                  "name": "longitude",
+                  "optional": false,
+                  "type": {
+                    "kind": "float64"
+                  }
+                },
+                {
+                  "name": "name",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                },
+                {
+                  "name": "placeId",
+                  "optional": true,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "kind": "object"
+            }
+          },
+          {
+            "name": "type",
+            "optional": true,
+            "type": {
+              "kind": "string"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "mutation",
+      "module": [
+        "events"
+      ],
+      "name": "update",
+      "path": "events:update",
+      "result": {
+        "kind": "null"
+      },
+      "source": {
+        "file": "convex/events.ts",
+        "line": 80
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "storageId",
+            "optional": false,
+            "type": {
+              "kind": "id",
+              "table": "_storage"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "files"
+      ],
+      "name": "url",
+      "path": "files:url",
+      "result": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "string"
+          }
+        ]
+      },
+      "source": {
+        "file": "convex/files.ts",
+        "line": 9
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
+            "name": "byOwner",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "ByOwner"
+            }
+          },
+          {
+            "name": "content",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Content"
+            }
+          },
+          {
+            "name": "count",
+            "optional": false,
+            "type": {
+              "kind": "literal",
+              "value": {
+                "$integer": "BQAAAAAAAAA="
+              }
+            }
+          },
+          {
+            "name": "extremes",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Extremes"
+            }
+          },
+          {
+            "name": "flag",
+            "optional": false,
+            "type": {
+              "kind": "literal",
+              "value": true
+            }
+          },
+          {
+            "name": "flags",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Flags"
+            }
+          },
+          {
+            "name": "lookup",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Lookup"
+            }
+          },
+          {
+            "name": "maybe",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "MaybeName"
+            }
+          },
+          {
+            "name": "note",
+            "optional": true,
+            "type": {
+              "kind": "ref",
+              "name": "Note"
+            }
+          },
+          {
+            "name": "pair",
+            "optional": false,
+            "type": {
+              "elements": [
+                {
+                  "fields": [
+                    {
+                      "name": "x",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    }
+                  ],
+                  "kind": "object"
+                },
+                {
+                  "kind": "union",
+                  "variants": [
+                    {
+                      "kind": "string"
+                    },
+                    {
+                      "kind": "float64"
+                    }
+                  ]
+                }
+              ],
+              "kind": "tuple"
+            }
+          },
+          {
+            "name": "plain",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Plain"
+            }
+          },
+          {
+            "name": "point",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Point"
+            }
+          },
+          {
+            "name": "priority",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Priority"
+            }
+          },
+          {
+            "name": "scalar",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Scalar"
+            }
+          },
+          {
+            "name": "setting",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Setting"
+            }
+          },
+          {
+            "name": "shape",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Shape"
+            }
+          },
+          {
+            "name": "tags",
+            "optional": false,
+            "type": {
+              "element": {
+                "element": {
+                  "kind": "string"
+                },
+                "kind": "array"
+              },
+              "kind": "array"
+            }
+          },
+          {
+            "name": "toggle",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Toggle"
+            }
+          },
+          {
+            "name": "alias",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Alias"
+            }
+          },
+          {
+            "name": "blobs",
+            "optional": false,
+            "type": {
+              "element": {
+                "kind": "bytes"
+              },
+              "kind": "array"
+            }
+          },
+          {
+            "name": "nested",
+            "optional": false,
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "union",
+                  "variants": [
+                    {
+                      "kind": "string"
+                    },
+                    {
+                      "kind": "null"
+                    }
+                  ]
+                },
+                {
+                  "kind": "union",
+                  "variants": [
+                    {
+                      "kind": "float64"
+                    },
+                    {
+                      "kind": "string"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "misc"
+      ],
+      "name": "everything",
+      "path": "misc:everything",
+      "result": {
+        "elements": [
+          {
+            "kind": "float64"
+          }
+        ],
+        "kind": "tuple"
+      },
+      "source": {
+        "file": "convex/misc.ts",
+        "line": 12
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "misc"
+      ],
+      "name": "nullableUnion",
+      "path": "misc:nullableUnion",
+      "result": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "null"
+          },
+          {
+            "kind": "string"
+          },
+          {
+            "kind": "float64"
+          }
+        ]
+      },
+      "source": {
+        "file": "convex/misc.ts",
+        "line": 22
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "misc"
+      ],
+      "name": "ok",
+      "path": "misc:ok",
+      "result": {
+        "kind": "literal",
+        "value": "ok"
+      },
+      "source": {
+        "file": "convex/misc.ts",
+        "line": 20
+      },
+      "typeSource": "inferred"
+    }
+  ],
+  "provenance": {
+    "convexVersion": "1.50.0",
+    "exporterVersion": "fixture",
+    "sourceHash": "0f4c2a6b1e9d3c5a7b8e0d2f4a6c8e0b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c",
+    "typescriptVersion": "5.9.3"
+  },
+  "tables": [
+    {
+      "document": {
+        "kind": "union",
+        "variants": [
+          {
+            "fields": [
+              {
+                "name": "_creationTime",
+                "optional": false,
+                "type": {
+                  "kind": "float64"
+                }
+              },
+              {
+                "name": "_id",
+                "optional": false,
+                "type": {
+                  "kind": "id",
+                  "table": "events"
+                }
+              },
+              {
+                "name": "kind",
+                "optional": false,
+                "type": {
+                  "kind": "literal",
+                  "value": "visit"
+                }
+              },
+              {
+                "name": "place",
+                "optional": false,
+                "type": {
+                  "fields": [
+                    {
+                      "name": "address",
+                      "optional": true,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "latitude",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    },
+                    {
+                      "name": "longitude",
+                      "optional": false,
+                      "type": {
+                        "kind": "float64"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "optional": false,
+                      "type": {
+                        "kind": "string"
+                      }
+                    },
+                    {
+                      "name": "placeId",
+                      "optional": true,
+                      "type": {
+                        "kind": "string"
+                      }
+                    }
+                  ],
+                  "kind": "object"
+                }
+              },
+              {
+                "name": "tripId",
+                "optional": false,
+                "type": {
+                  "kind": "id",
+                  "table": "trips"
+                }
+              }
+            ],
+            "kind": "object"
+          },
+          {
+            "fields": [
+              {
+                "name": "_creationTime",
+                "optional": false,
+                "type": {
+                  "kind": "float64"
+                }
+              },
+              {
+                "name": "_id",
+                "optional": false,
+                "type": {
+                  "kind": "id",
+                  "table": "events"
+                }
+              },
+              {
+                "name": "kind",
+                "optional": false,
+                "type": {
+                  "kind": "literal",
+                  "value": "note"
+                }
+              },
+              {
+                "name": "text",
+                "optional": false,
+                "type": {
+                  "kind": "string"
+                }
+              },
+              {
+                "name": "tripId",
+                "optional": false,
+                "type": {
+                  "kind": "id",
+                  "table": "trips"
+                }
+              }
+            ],
+            "kind": "object"
+          }
+        ]
+      },
+      "name": "events"
+    },
+    {
+      "document": {
+        "kind": "ref",
+        "name": "tables/trips"
+      },
+      "name": "trips"
+    },
+    {
+      "document": {
+        "fields": [
+          {
+            "name": "_creationTime",
+            "optional": false,
+            "type": {
+              "kind": "float64"
+            }
+          },
+          {
+            "name": "_id",
+            "optional": false,
+            "type": {
+              "kind": "id",
+              "table": "users"
+            }
+          },
+          {
+            "name": "avatar",
+            "optional": true,
+            "type": {
+              "kind": "id",
+              "table": "_storage"
+            }
+          },
+          {
+            "name": "name",
+            "optional": false,
+            "type": {
+              "kind": "string"
+            }
+          },
+          {
+            "name": "settings",
+            "optional": false,
+            "type": {
+              "fields": [
+                {
+                  "name": "default",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                },
+                {
+                  "name": "type",
+                  "optional": false,
+                  "type": {
+                    "kind": "boolean"
+                  }
+                }
+              ],
+              "kind": "object"
+            }
+          },
+          {
+            "name": "status",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Status"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "name": "users"
+    }
+  ],
+  "types": {
+    "Alias": {
+      "kind": "ref",
+      "name": "Status"
+    },
+    "ByOwner": {
+      "key": {
+        "kind": "id",
+        "table": "users"
+      },
+      "kind": "record",
+      "value": {
+        "element": {
+          "kind": "string"
+        },
+        "kind": "array"
+      }
+    },
+    "Content": {
+      "kind": "union",
+      "variants": [
+        {
+          "fields": [
+            {
+              "name": "body",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "kind",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": "text"
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "fields": [
+            {
+              "name": "data",
+              "optional": false,
+              "type": {
+                "kind": "bytes"
+              }
+            },
+            {
+              "name": "kind",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": "image"
+              }
+            },
+            {
+              "name": "size",
+              "optional": false,
+              "type": {
+                "kind": "int64"
+              }
+            },
+            {
+              "name": "url",
+              "optional": true,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        }
+      ]
+    },
+    "Extremes": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": {
+            "$integer": "AAAAAAAAAIA="
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "$integer": "/////////38="
+          }
+        },
+        {
+          "kind": "literal",
+          "value": {
+            "$integer": "//////////8="
+          }
+        }
+      ]
+    },
+    "Flags": {
+      "key": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "literal",
+            "value": "beta"
+          },
+          {
+            "kind": "literal",
+            "value": "dark-mode"
+          }
+        ]
+      },
+      "kind": "record",
+      "value": {
+        "kind": "boolean"
+      }
+    },
+    "Lookup": {
+      "key": {
+        "kind": "ref",
+        "name": "Status"
+      },
+      "kind": "record",
+      "value": {
+        "kind": "float64"
+      }
+    },
+    "MaybeName": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "string"
+        }
+      ]
+    },
+    "Note": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "null"
+        },
+        {
+          "fields": [
+            {
+              "name": "text",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        }
+      ]
+    },
+    "Plain": {
+      "key": {
+        "kind": "string"
+      },
+      "kind": "record",
+      "value": {
+        "kind": "dynamic"
+      }
+    },
+    "Point": {
+      "elements": [
+        {
+          "kind": "float64"
+        },
+        {
+          "kind": "float64"
+        }
+      ],
+      "kind": "tuple"
+    },
+    "Priority": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": 1
+        },
+        {
+          "kind": "literal",
+          "value": 2
+        },
+        {
+          "kind": "literal",
+          "value": 3
+        }
+      ]
+    },
+    "Scalar": {
+      "kind": "union",
+      "variants": [
+        {
+          "element": {
+            "kind": "string"
+          },
+          "kind": "array"
+        },
+        {
+          "kind": "boolean"
+        },
+        {
+          "kind": "bytes"
+        },
+        {
+          "kind": "float64"
+        },
+        {
+          "kind": "int64"
+        },
+        {
+          "fields": [
+            {
+              "name": "label",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "kind": "string"
+        }
+      ]
+    },
+    "Setting": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": "auto"
+        },
+        {
+          "kind": "literal",
+          "value": false
+        },
+        {
+          "kind": "literal",
+          "value": 0.5
+        },
+        {
+          "kind": "literal",
+          "value": -2.5
+        }
+      ]
+    },
+    "Shape": {
+      "kind": "union",
+      "variants": [
+        {
+          "fields": [
+            {
+              "name": "radius",
+              "optional": false,
+              "type": {
+                "kind": "float64"
+              }
+            },
+            {
+              "name": "type",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": "circle"
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "fields": [
+            {
+              "name": "side",
+              "optional": false,
+              "type": {
+                "kind": "float64"
+              }
+            },
+            {
+              "name": "type",
+              "optional": false,
+              "type": {
+                "kind": "union",
+                "variants": [
+                  {
+                    "kind": "literal",
+                    "value": "square"
+                  },
+                  {
+                    "kind": "literal",
+                    "value": "box"
+                  }
+                ]
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "fields": [
+            {
+              "name": "type",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": 7
+              }
+            },
+            {
+              "name": "weight",
+              "optional": false,
+              "type": {
+                "kind": "float64"
+              }
+            }
+          ],
+          "kind": "object"
+        }
+      ]
+    },
+    "Status": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": "planned"
+        },
+        {
+          "kind": "literal",
+          "value": "completed"
+        },
+        {
+          "kind": "literal",
+          "value": "cancelled"
+        }
+      ]
+    },
+    "Toggle": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": true
+        },
+        {
+          "kind": "literal",
+          "value": false
+        }
+      ]
+    },
+    "tables/trips": {
+      "fields": [
+        {
+          "name": "_creationTime",
+          "optional": false,
+          "type": {
+            "kind": "float64"
+          }
+        },
+        {
+          "name": "_id",
+          "optional": false,
+          "type": {
+            "kind": "id",
+            "table": "trips"
+          }
+        },
+        {
+          "name": "name",
+          "optional": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "name": "ownerId",
+          "optional": false,
+          "type": {
+            "kind": "id",
+            "table": "users"
+          }
+        }
+      ],
+      "kind": "object"
+    }
+  }
+}

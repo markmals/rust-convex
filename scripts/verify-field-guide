@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Generates Field Guide's Convex API from its contract and builds it the way a downstream crate
+# would: Clippy (pedantic, plus missing_docs and unreachable_pub) and rustdoc with warnings
+# denied, then a smoke test of a few requests and results. Field Guide is private, so its contract
+# stays outside this repository: FIELD_GUIDE_CONTRACT points at it, defaulting to the sibling
+# checkout of the main working tree (../../Apps/field-guide from ~/Developer/Libraries/rust-convex).
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+main_checkout="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+contract="${FIELD_GUIDE_CONTRACT:-$main_checkout/../../Apps/field-guide/contracts/convex-contract.json}"
+if [ ! -f "$contract" ]; then
+    echo "verify:field-guide: no contract at $contract; set FIELD_GUIDE_CONTRACT to Field Guide's contracts/convex-contract.json" >&2
+    exit 1
+fi
+
+crate="$root/target/field-guide"
+rm -rf "$crate/src" "$crate/tests"
+mkdir -p "$crate/src" "$crate/tests"
+cargo run --quiet --locked --features codegen -- --contract "$contract" --output "$crate/src/convex_api.rs"
+
+cat >"$crate/Cargo.toml" <<TOML
+[package]
+name = "field-guide-api-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rust-convex = { path = "$root" }
+
+[lints.rust]
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+[workspace]
+TOML
+
+cat >"$crate/src/lib.rs" <<'RUST'
+//! Field Guide's generated Convex API, compiled as a downstream library would.
+
+pub mod convex_api;
+RUST
+
+cat >"$crate/tests/smoke.rs" <<'RUST'
+//! A few of Field Guide's requests and results, through the generated types.
+
+use field_guide_api_check::convex_api::{auth, events, tables};
+use rust_convex::{Decode, Encode, Id, MutationRequest, QueryRequest, Request, Value};
+
+fn query<R: QueryRequest>() {}
+fn mutation<R: MutationRequest>() {}
+
+#[test]
+fn requests_fix_their_path_kind_and_arguments() {
+    query::<auth::IsAuthenticated>();
+    mutation::<events::SetStatus>();
+    let request = events::SetStatus {
+        event_id: Id::<tables::Events>::new_unchecked("e1"),
+        status: events::set_status::Status::Completed,
+    };
+    assert_eq!(<events::SetStatus as Request>::PATH, "events:setStatus");
+    assert_eq!(request.encode().to_json().unwrap(), r#"{"eventId":"e1","status":"completed"}"#);
+}
+
+#[test]
+fn discriminated_results_decode() {
+    let json = r#"{"kind": "rotated", "tokens": {"accessToken": "a", "refreshToken": "r", "refreshTokenExpiresAt": 1, "userId": "u"}}"#;
+    let output = auth::refresh_session::Output::decode(Value::from_json(json).unwrap()).unwrap();
+    assert!(matches!(output, auth::refresh_session::Output::Rotated(rotated) if rotated.tokens.access_token == "a"));
+}
+RUST
+
+target="$crate/target"
+cargo clippy --quiet --manifest-path "$crate/Cargo.toml" --target-dir "$target" --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --quiet --manifest-path "$crate/Cargo.toml" --target-dir "$target" --no-deps
+cargo test --quiet --manifest-path "$crate/Cargo.toml" --target-dir "$target"
+echo "verify:field-guide: generated $(wc -l <"$crate/src/convex_api.rs" | tr -d ' ') lines from $contract; Clippy, rustdoc, and the smoke test passed"

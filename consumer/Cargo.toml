@@ -1,17 +1,23 @@
 # A downstream crate that uses rust-convex the way a crates.io user does: through its public API,
 # built from the files `cargo package` puts in the `.crate`, not from this repository's source.
-# `mise run consumer` packages the library, then lints and tests this crate against it.
+# `mise run consumer` packages the library, checks src/convex_api.rs against the packaged
+# generator, then lints and tests this crate against the packaged library.
 [package]
 name = "rust-convex-consumer"
 version = "0.0.0"
 edition = "2024"
 publish = false
 
-# Only the tests in tests/ use it, so it is a dev-dependency. The path is the directory `mise run
-# package` unpacks the `.crate` into, named for the version. Knope updates the version here with
-# Cargo.toml's (see knope.toml); until `mise run package` has run, the directory is missing.
-[dev-dependencies]
+# The path is the directory `mise run package` unpacks the `.crate` into, named for the version.
+# Knope updates the version here with Cargo.toml's (see knope.toml); until `mise run package` has
+# run, the directory is missing. The library needs it because src/convex_api.rs, the generated
+# module, is part of it.
+[dependencies]
 rust-convex = { path = "../target/crate/package/rust-convex-0.0.0" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+trybuild = "1"
 
 # Its own workspace, as a separate project would be. Its Cargo.lock is not committed, so every run
 # resolves rust-convex's dependencies the way a new downstream project would today.

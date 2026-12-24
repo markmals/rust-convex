@@ -1,0 +1,5 @@
+error[E0063]: missing field `channel_id` in initializer of `rust_convex_consumer::convex_api::messages::Send`
+ --> tests/compile_fail/missing_argument.rs:4:13
+  |
+4 |     let _ = messages::Send { body: "Hello".to_owned() };
+  |             ^^^^^^^^^^^^^^ missing `channel_id`

@@ -1,0 +1,8 @@
+error[E0308]: mismatched types
+ --> tests/compile_fail/wrong_output.rs:6:9
+  |
+6 |         client.mutation(&channels::Create { name: "general".to_owned() }).await;
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Result<Id<Messages>, _>`, found `Result<Id<Channels>, Error>`
+  |
+  = note: expected enum `Result<Id<Messages>, _>`
+             found enum `Result<Id<Channels>, rust_convex::Error>`

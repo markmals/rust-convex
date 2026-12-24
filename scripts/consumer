@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# The consumer gate, run after `mise run package`: consumer/src/convex_api.rs must be exactly what
+# the packaged crate's own generator produces, then consumer/ is linted and tested against the
+# packaged library, as a downstream crate would use both.
+set -euo pipefail
+
+version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+package="target/crate/package/rust-convex-$version"
+# An environment variable rather than `--target-dir`, so trybuild's compile-fail builds land
+# here too instead of in consumer/target/.
+export CARGO_TARGET_DIR="$PWD/target/consumer"
+
+cargo run --quiet --locked --manifest-path "$package/Cargo.toml" \
+    --features codegen --bin convex-rust-codegen -- --config consumer/convex-rust.toml --check
+cargo clippy --manifest-path consumer/Cargo.toml --all-targets --quiet -- -D warnings
+cargo test --manifest-path consumer/Cargo.toml
