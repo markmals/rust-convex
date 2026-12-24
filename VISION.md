@@ -11,7 +11,7 @@ Rust Convex gives Rust applications and command-line tools a compiler-checked co
 
 Its first consumer is Field Guide's agent-first command-line interface, which needs fast, one-shot, typed calls from short-lived processes rather than a long-lived synchronizing connection.
 
-[Proposal 0001](proposals/0001-typed-convex-contracts.md) implements the minimum: the lossless value codec, the stateless HTTP client, and `convex-rust-codegen` with drift checking. The implementation is accepted, and 0.1.0 is its first release, as a Git dependency. The repository is public under the MIT License; crates.io publication waits for the first manual publish of a release that carries the license.
+[Proposal 0001](proposals/0001-typed-convex-contracts.md) implements the minimum: the lossless value codec, the stateless HTTP client, and `convex-rust-codegen` with drift checking. The implementation is accepted and released: 0.1.0 as a Git tag, then 0.1.1, the first release under the MIT License, on crates.io.
 
 ## Goals
 
@@ -50,3 +50,4 @@ A Rust program can generate types from a real backend's contract, call a query, 
 | 2026-12-23 | Recorded the initial project intent.                       | N/A                                                       |
 | 2026-12-23 | Implemented the codec, HTTP client, and generator (0.1.0). | [proposal.0001](proposals/0001-typed-convex-contracts.md) |
 | 2026-12-23 | Made the repository public under the MIT License.          | N/A                                                       |
+| 2026-12-23 | Published 0.1.1 to crates.io.                              | N/A                                                       |

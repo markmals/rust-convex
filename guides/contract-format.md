@@ -9,10 +9,10 @@ title: Generating Rust from a Convex Contract
 
 ## Running the generator
 
-Install it from this repository with the `codegen` feature:
+Install it from crates.io with the `codegen` feature, at the version of `rust-convex` your crate depends on:
 
 ```sh
-cargo install --git https://github.com/markmals/rust-convex --tag v0.1.0 --features codegen --locked rust-convex
+cargo install rust-convex --features codegen --locked
 ```
 
 Then run it with a configuration file, or with paths on the command line:
