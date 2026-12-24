@@ -1,3 +1,11 @@
+## 0.1.1 (2026-12-24)
+
+### Fixes
+
+#### License rust-convex under the MIT License
+
+The crate's metadata now declares `MIT`, and the package includes the license text.
+
 ## 0.1.0 (2026-12-24)
 
 ### Features

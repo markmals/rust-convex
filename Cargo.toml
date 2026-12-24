@@ -2,7 +2,7 @@
 name = "rust-convex"
 # Knope owns this version (and Cargo.lock's and consumer/Cargo.toml's copies of it): change files
 # in `.changeset/` bump it in the release pull request. Do not edit it by hand.
-version = "0.1.0"
+version = "0.1.1"
 categories = ["api-bindings", "development-tools"]
 edition = "2024"
 # The published crate is exactly these files plus the manifest and lockfile Cargo adds. Everything
