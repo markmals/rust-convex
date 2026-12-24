@@ -10,6 +10,7 @@ edition = "2024"
 # `mise run consumer` builds against the result, so a file missing here fails the gate.
 include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
 keywords = ["convex", "codegen", "api-client"]
+license = "MIT"
 readme = "README.md"
 repository = "https://github.com/markmals/rust-convex"
 # The oldest Rust this crate promises to build with. It equals the pinned toolchain because that
