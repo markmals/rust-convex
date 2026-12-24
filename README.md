@@ -25,7 +25,7 @@ for event in visits {
 
 ## Install
 
-The repository is private and the crate is not on crates.io yet. Depend on a release tag, and install the generator from the same tag:
+The crate is not on crates.io yet. Depend on a release tag, and install the generator from the same tag:
 
 ```toml
 [dependencies]
@@ -103,3 +103,7 @@ The workflow publishes with crates.io [trusted publishing](https://crates.io/doc
 2. Create a crates.io API token with the `publish-new` scope and put it in a gitignored `.env.local` as `CARGO_REGISTRY_TOKEN=<token>`. From a clean checkout of the tag (`git switch --detach v<version>`), run `mise run publish`. Then delete `.env.local` and revoke the token.
 3. On crates.io, open the crate's **Settings → Trusted Publishing**, choose **Add → GitHub**, and enter the repository owner (`markmals`), the repository name (`rust-convex`), and the workflow filename `release.yml`. Leave the environment empty unless you add one to the `publish` job.
 4. In the GitHub repository, set the Actions variable `CRATES_IO_TRUSTED_PUBLISHING` to `true` (**Settings → Secrets and variables → Actions → Variables**). Later releases publish automatically. Once one has, you can restrict the crate to trusted publishing in its crates.io settings, which disables API-token publishing.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
