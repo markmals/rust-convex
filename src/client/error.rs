@@ -7,8 +7,10 @@ use crate::value::Value;
 
 /// Why a call to a Convex function failed.
 ///
-/// Every variant names the function's path. None contains argument values or the
-/// authentication token. More variants may be added, so keep a wildcard arm when matching.
+/// Every variant names the function's path. Neither the message nor the `Debug` output contains
+/// argument values or the authentication token; an `Encode` error keeps the rejected key for code
+/// that asks for it with [`EncodeError::key`]. More variants may be added, so keep a wildcard arm
+/// when matching.
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum Error {

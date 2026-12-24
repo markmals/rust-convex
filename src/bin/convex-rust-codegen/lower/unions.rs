@@ -2,14 +2,15 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use super::Lowerer;
 use super::names::{NameKind, Registration, Scope};
 use super::shapes::{Naming, Parent};
 use super::variants::{branches, describe};
+use super::{Lowerer, code};
 use crate::contract::diagnostic::Code;
 use crate::contract::path::ContractPath;
 use crate::contract::{Literal, ObjectShape, Shape};
 use crate::model::{EnumDeclaration, ItemKind, ItemPath, Variant, WireKind};
+use crate::naming;
 
 /// A union after flattening, deduplication, and extraction of `null`.
 pub(super) enum Normalized<'c> {
@@ -117,7 +118,7 @@ impl<'c> Lowerer<'c> {
             branches(&plan, variants, &lowered, |shape, kind| self.literal_set(shape, kind));
         if let Some(field) = &plan.discriminant {
             documentation.push(String::new());
-            documentation.push(format!("Object variants are selected by their required `{field}` field; unknown values are rejected."));
+            documentation.push(format!("Object variants are selected by their required {} field; unknown values are rejected.", code(field)));
         }
         let declaration = EnumDeclaration { variants: lowered, branches, record_key: false };
         self.insert_item(item, documentation, ItemKind::Enum(declaration));
@@ -135,8 +136,9 @@ impl<'c> Lowerer<'c> {
             return Variant { name, documentation, literal: Some(literal.clone()), payload: None };
         }
         let parent = Parent::Owner(item.clone());
-        let lowered = self.lower_shape(shape, path, &parent, &name, &Naming::Derived(path.clone()));
-        let documentation = vec![format!("The variant at `{path}`.")];
+        let base = naming::upper_camel(&name).unwrap_or_else(|| name.clone());
+        let lowered = self.lower_shape(shape, path, &parent, &base, &Naming::Derived(path.clone()));
+        let documentation = vec![format!("The variant at {}.", code(path))];
         Variant { name, documentation, literal: None, payload: Some(lowered.rust_type) }
     }
 

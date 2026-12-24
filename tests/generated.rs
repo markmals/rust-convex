@@ -301,3 +301,18 @@ fn exporter_fixture_types_decode_real_shapes() {
     .expect("a page decodes");
     assert!(page.is_done);
 }
+
+#[test]
+fn records_keyed_through_references_and_boolean_tags_round_trip() {
+    use edge_api::inception::{Inception, inception::output};
+
+    let text = r#"{"2fa":{"method":"totp"},"byAlias":{"planned":1.0},"byMixed":{"cancelled":3.0,"other":2.0},"event":{"kind":"note","text":"hi"},"outcome":{"error":"boom","ok":false}}"#;
+    let decoded: <Inception as Request>::Output = decode(text).expect("the output decodes");
+
+    assert_eq!(decoded.by_alias.get(&types::Status::Planned), Some(&1.0));
+    assert_eq!(decoded.by_mixed.get(&output::ByMixedKey::Cancelled), Some(&3.0));
+    assert_eq!(decoded.by_mixed.get(&output::ByMixedKey::Other), Some(&2.0));
+    assert_eq!(decoded._2fa.method, output::_2_fa::Method::Totp);
+    assert!(matches!(&decoded.outcome, types::Outcome::False(failure) if failure.error == "boom"));
+    assert_eq!(json(&decoded), text);
+}

@@ -33,7 +33,13 @@ impl NameOverrides {
     pub(crate) fn invalid(&self) -> Vec<Diagnostic> {
         self.entries
             .iter()
-            .filter(|(_, value)| !naming::is_identifier(value) || naming::cannot_be_raw(value))
+            .filter(|(_, value)| {
+                // A type's nested-type module is named from the type, so every name needs a
+                // letter or digit to survive conversion to snake_case.
+                !naming::is_identifier(value)
+                    || naming::cannot_be_raw(value)
+                    || !value.bytes().any(|byte| byte.is_ascii_alphanumeric())
+            })
             .map(|(key, value)| {
                 Diagnostic::configuration(
                     Code::InvalidName,

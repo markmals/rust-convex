@@ -74,13 +74,14 @@ pub(crate) fn snake_case(text: &str) -> Option<String> {
     Some(prefixed_if_digit(joined))
 }
 
+/// The word in lowercase with its first letter, after any leading digits, in uppercase: `http`
+/// is `Http` and `2fa` is `2Fa`, so a type never matches its snake_case module name.
 fn capitalized(word: &str) -> String {
-    let lower = word.to_ascii_lowercase();
-    let mut characters = lower.chars();
-    match characters.next() {
-        Some(first) => first.to_ascii_uppercase().to_string() + characters.as_str(),
-        None => String::new(),
+    let mut capitalized = word.to_ascii_lowercase();
+    if let Some(position) = capitalized.find(|character: char| character.is_ascii_alphabetic()) {
+        capitalized[position..=position].make_ascii_uppercase();
     }
+    capitalized
 }
 
 fn prefixed_if_digit(identifier: String) -> String {
@@ -143,7 +144,7 @@ mod tests {
     #[test]
     fn prefixes_leading_digits_and_rejects_names_without_letters() {
         assert_eq!(snake_case("2fa").as_deref(), Some("_2fa"));
-        assert_eq!(upper_camel("2fa").as_deref(), Some("_2fa"));
+        assert_eq!(upper_camel("2fa").as_deref(), Some("_2Fa"));
         assert_eq!(snake_case("$%"), None);
         assert_eq!(upper_camel("é"), None);
     }

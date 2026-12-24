@@ -70,12 +70,14 @@ pub(super) fn encode_enum(writer: &mut Writer, name: &str, declaration: &EnumDec
     writer.open("match self {");
     for variant in &declaration.variants {
         match (&variant.literal, &variant.payload) {
-            (Some(literal), _) => {
-                writer.line(&format!("Self::{} => {},", variant.name, literal_value(literal)))
-            }
+            (Some(literal), _) => writer.line(&format!(
+                "Self::{} => {},",
+                naming::escaped(&variant.name),
+                literal_value(literal)
+            )),
             (None, _) => writer.line(&format!(
                 "Self::{}(value) => ::rust_convex::Encode::encode(value),",
-                variant.name
+                naming::escaped(&variant.name)
             )),
         }
     }
@@ -116,7 +118,10 @@ pub(super) fn decode_enum(writer: &mut Writer, name: &str, declaration: &EnumDec
 fn render_matcher(writer: &mut Writer, branch: &KindBranch) {
     match &branch.matcher {
         Matcher::Single(variant) => {
-            writer.line(&format!("Ok(Self::{variant}(::rust_convex::Decode::decode(value)?))"));
+            writer.line(&format!(
+                "Ok(Self::{}(::rust_convex::Decode::decode(value)?))",
+                naming::escaped(variant)
+            ));
         }
         Matcher::Values(branches) => {
             writer.open("match &value {");
@@ -147,7 +152,7 @@ fn render_matcher(writer: &mut Writer, branch: &KindBranch) {
                         let pattern = literal_pattern(kind, &values, "tag");
                         writer.line(&format!(
                             "{pattern} => Ok(Self::{}(object.decode()?)),",
-                            value_branch.variant
+                            naming::escaped(&value_branch.variant)
                         ));
                     }
                 }
@@ -163,9 +168,12 @@ fn render_matcher(writer: &mut Writer, branch: &KindBranch) {
 
 fn construct(branch: &ValueBranch, value: &str) -> String {
     if branch.decodes_payload {
-        format!("Ok(Self::{}(::rust_convex::Decode::decode({value})?))", branch.variant)
+        format!(
+            "Ok(Self::{}(::rust_convex::Decode::decode({value})?))",
+            naming::escaped(&branch.variant)
+        )
     } else {
-        format!("Ok(Self::{})", branch.variant)
+        format!("Ok(Self::{})", naming::escaped(&branch.variant))
     }
 }
 
@@ -224,11 +232,11 @@ fn literal_value(literal: &Literal) -> String {
 }
 
 pub(super) fn object_key(writer: &mut Writer, name: &str, declaration: &EnumDeclaration) {
-    let keys: Vec<(&str, &str)> = declaration
+    let keys: Vec<(String, &str)> = declaration
         .variants
         .iter()
         .filter_map(|variant| match &variant.literal {
-            Some(Literal::String(text)) => Some((variant.name.as_str(), text.as_str())),
+            Some(Literal::String(text)) => Some((naming::escaped(&variant.name), text.as_str())),
             _ => None,
         })
         .collect();

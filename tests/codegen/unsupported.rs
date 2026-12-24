@@ -275,6 +275,34 @@ fn an_override_can_cause_a_collision() {
     assert!(!scratch.join("convex_api.rs").exists());
 }
 
+#[test]
+fn a_type_module_that_cannot_be_named_suggests_an_override() {
+    let contract =
+        Contract::new().function(query("m:Super", [required("value", string())], null()));
+
+    let generated = generate(&contract.json());
+    let line = generated.reported("functions[m:Super]");
+    assert!(line.contains("add a `names` override for `functions[m:Super]`"), "{line}");
+
+    let module = generate_with_names(&contract, "\"functions[m:Super]\" = \"SuperQuery\"");
+    assert!(module.contains("pub struct SuperQuery {"), "{module}");
+}
+
+#[test]
+fn a_keyword_variant_override_is_a_raw_identifier() {
+    let contract = Contract::new().function(query(
+        "m:f",
+        [required("e", union([object([required("x", string())]), string()]))],
+        null(),
+    ));
+
+    let module =
+        generate_with_names(&contract, "\"functions[m:f].arguments[e].variants[0]\" = \"match\"");
+
+    assert!(module.contains("r#match(e::Match),"), "{module}");
+    assert!(module.contains("Self::r#match(value) =>"), "{module}");
+}
+
 fn assert_collision(contract: &Contract, first: &str, second: &str) {
     let json = contract.json();
     println!("contract: {json}");

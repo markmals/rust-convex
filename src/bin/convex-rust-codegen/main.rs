@@ -67,6 +67,14 @@ fn run(invocation: &Invocation) -> Result<Option<PathBuf>, String> {
         let message = "Set `output` in the configuration or pass --output; generation needs a destination file.";
         report(&files, &[Diagnostic::configuration(Code::InvalidConfiguration, message)])
     })?;
+    let inputs = [files.contract.as_deref(), files.configuration.as_deref()];
+    if let Some(input) =
+        inputs.into_iter().flatten().find(|input| output::same_file(input, &output))
+    {
+        let message =
+            format!("The output is the input file {}; choose another output.", input.display());
+        return Err(file_error(&output, &message));
+    }
     let bytes = std::fs::read(&contract_path).map_err(|error| {
         let diagnostic = Diagnostic::contract(
             Code::UnreadableFile,
@@ -79,7 +87,7 @@ fn run(invocation: &Invocation) -> Result<Option<PathBuf>, String> {
     let existing = output::existing(&output).map_err(|error| {
         file_error(&output, &format!("Cannot read the existing output: {error}."))
     })?;
-    if existing.as_deref() == Some(source.as_str()) {
+    if existing.as_deref() == Some(source.as_bytes()) {
         return Ok(None);
     }
     if invocation.check {

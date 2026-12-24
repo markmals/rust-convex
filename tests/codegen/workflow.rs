@@ -186,6 +186,51 @@ fn a_failed_generation_leaves_the_previous_module_untouched() {
 }
 
 #[test]
+fn an_output_that_is_not_utf8_is_replaced() {
+    let scratch = Scratch::new();
+    let contract = scratch.write("convex-contract.json", &sample().json());
+    let output = scratch.join("api.rs");
+    fs::write(&output, b"\xff\xfe not Rust").expect("write the old output");
+
+    let outcome = codegen(scratch.path(), &[&"--contract", &contract, &"--output", &output]);
+
+    outcome.assert_code(0);
+    assert!(read(&output).contains("pub mod tables"));
+}
+
+#[test]
+fn an_output_that_is_an_input_is_refused() {
+    let scratch = Scratch::new();
+    let (config, _) = generate_configured(&scratch, &sample().json(), CONFIGURATION);
+    let contract = scratch.join("convex-contract.json");
+    let before = read(&contract);
+
+    for input in [&contract, &config] {
+        let outcome = codegen(scratch.path(), &[&"--config", &config, &"--output", input]);
+
+        outcome.assert_code(1);
+        assert!(outcome.stderr.contains("choose another output"), "{outcome:#?}");
+    }
+    assert_eq!(read(&contract), before);
+}
+
+#[cfg(unix)]
+#[test]
+fn writing_through_a_symbolic_link_replaces_the_file_it_points_to() {
+    let scratch = Scratch::new();
+    let contract = scratch.write("convex-contract.json", &sample().json());
+    let target = scratch.write("generated/api.rs", "stale");
+    let link = scratch.join("api.rs");
+    std::os::unix::fs::symlink(&target, &link).expect("link the output");
+
+    let outcome = codegen(scratch.path(), &[&"--contract", &contract, &"--output", &link]);
+
+    outcome.assert_code(0);
+    assert!(fs::symlink_metadata(&link).expect("stat the link").file_type().is_symlink());
+    assert!(read(&target).contains("pub mod tables"));
+}
+
+#[test]
 fn check_reports_an_invalid_contract_instead_of_drift() {
     let scratch = Scratch::new();
     let (config, first) = generate_configured(&scratch, &sample().json(), CONFIGURATION);

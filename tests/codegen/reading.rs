@@ -385,24 +385,50 @@ fn record_key_literals_convex_rejects_are_reported() {
 }
 
 #[test]
+fn a_path_must_match_the_module_and_name() {
+    let mismatched = sample().function(query("trips:search", [], null())).json().replacen(
+        "\"path\":\"trips:search\"",
+        "\"path\":\"trips:find\"",
+        1,
+    );
+    let generated = generate(&mismatched);
+    let line = generated.reported("functions[trips:find].path");
+    assert!(line.contains("expected `trips:search`"), "{line}");
+
+    let rootless = sample().function(query("trips:search", [], null())).json().replacen(
+        "\"module\":[\"trips\"],\"name\":\"search\"",
+        "\"module\":[],\"name\":\"search\"",
+        1,
+    );
+    generate(&rootless).reported("functions[trips:search].module");
+}
+
+#[test]
 fn backend_text_never_escapes_comments_in_the_generated_module() {
-    let injection = "x\npub fn injected() {}\n//";
+    let fence =
+        "\n```\nstd::fs::write(\"/tmp/injected\", \"ran\").unwrap();\n```\n    indented();\n";
     let json = sample()
-        .function(query("trips:search", [], null()))
+        .function(query("trips:search", [required("x`[Foo]`", string())], null()))
         .json()
-        .replacen("\"convex/trips.ts\"", &format!("{:?}", format!("convex/trips.ts{injection}")), 1)
+        .replacen("\"convex/trips.ts\"", &format!("{:?}", format!("convex/trips.ts{fence}")), 1)
         .replacen(
             "\"exporterVersion\":\"",
-            &format!("\"exporterVersion\":\"{}", injection.replace('\n', "\\n")),
+            "\"exporterVersion\":\"x\\npub fn injected() {}\\n//",
             1,
         )
-        .replacen("\"convexVersion\":\"", "\"convexVersion\":\"\\r", 1);
+        .replacen("\"convexVersion\":\"", "\"convexVersion\":\"\\r\u{202E}", 1);
 
     let module = generate(&json).module();
 
-    let lines: Vec<&str> = module.lines().collect();
-    let code = lines.iter().filter(|line| !line.trim_start().starts_with("//"));
+    let code = module.lines().filter(|line| !line.trim_start().starts_with("//"));
     assert!(code.clone().all(|line| !line.contains("injected")), "{module}");
-    assert!(module.contains("// pub fn injected() {}"), "{module}");
-    assert!(!module.contains('\r'), "a bare carriage return is not allowed in a comment");
+    assert!(!module.contains("```"), "backend text opened a code fence: {module}");
+    let comments = module.lines().filter(|line| line.trim_start().starts_with("//"));
+    assert!(
+        comments.clone().all(|line| !line.contains("[Foo]`")),
+        "a name closed a code span: {module}"
+    );
+    assert!(!module.contains('\r') && !module.contains('\u{202E}'), "{module}");
+    let comment_lines = module.lines().filter(|line| line.contains("injected"));
+    assert!(comment_lines.clone().all(|line| line.trim_start().starts_with("//")), "{module}");
 }

@@ -30,10 +30,18 @@ pub(crate) fn render(module: &GeneratedModule) -> String {
     ];
     writer.comment("//", &header);
     writer.line("#![cfg_attr(rustfmt, rustfmt::skip)]");
+    // The backend's names and shapes decide whether these fire, so `expect` would fail for
+    // contracts that avoid them. Clippy's `allow_attributes` passes inner attributes.
+    writer.line(LINT_ALLOWANCES);
     writer.comment("//!", &module.root.documentation);
     render_contents(&mut writer, &module.root, &mut Vec::new());
     writer.finish()
 }
+
+/// Lints that only the backend's naming and shapes can trigger: a module named like the function
+/// module holding it (`users::users`), a union whose variants differ greatly in size, and deeply
+/// nested argument types.
+const LINT_ALLOWANCES: &str = "#![allow(clippy::large_enum_variant, clippy::module_inception, clippy::type_complexity, reason = \"the Convex contract decides these names and shapes\")]";
 
 /// Renders a module's items, then its submodules, each in name order.
 fn render_contents(writer: &mut Writer, module: &Module, path: &mut Vec<String>) {
@@ -163,10 +171,12 @@ fn render_enum(writer: &mut Writer, name: &str, declaration: &EnumDeclaration, m
             writer.line("#[default]");
         }
         match &variant.payload {
-            Some(payload) => {
-                writer.line(&format!("{}({}),", variant.name, type_name(payload, module)))
-            }
-            None => writer.line(&format!("{},", variant.name)),
+            Some(payload) => writer.line(&format!(
+                "{}({}),",
+                naming::escaped(&variant.name),
+                type_name(payload, module)
+            )),
+            None => writer.line(&format!("{},", naming::escaped(&variant.name))),
         }
     }
     writer.close("}");

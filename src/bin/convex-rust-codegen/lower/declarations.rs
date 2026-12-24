@@ -24,6 +24,7 @@ impl Lowerer<'_> {
         );
         let mut item = module.to_vec();
         item.push(name.to_owned());
+        self.item_keys.insert(item.clone(), origin.clone());
         item
     }
 
@@ -31,18 +32,22 @@ impl Lowerer<'_> {
     pub(super) fn nested_module(&mut self, owner: &ItemPath, origin: &ContractPath) -> Vec<String> {
         let (owner_name, parent) =
             owner.split_last().map_or(("", &[][..]), |(name, parent)| (name.as_str(), parent));
-        let name = naming::snake_case(owner_name).unwrap_or_default();
+        // Overrides and derived names always hold a letter or digit, so the fallback is unused.
+        let name =
+            naming::snake_case(owner_name).unwrap_or_else(|| owner_name.to_ascii_lowercase());
         let mut module = parent.to_vec();
         module.push(naming::escaped(&name));
         if self.nested_owners.get(&module) == Some(owner) {
             return module;
         }
         // Registering reports a backend module path or another declaration that already took the
-        // name; generation stops there, so the shared module is never rendered.
+        // name; generation stops there, so the shared module is never rendered. Renaming the owner
+        // renames the module, so the owner's override key is the fix to suggest.
         let label = format!("the module of types nested in `{owner_name}`");
+        let key = self.item_keys.get(owner).cloned();
         self.register(
             parent,
-            &Registration { name: &name, kind: NameKind::Module, label, key: None },
+            &Registration { name: &name, kind: NameKind::Module, label, key },
             Some(origin),
         );
         self.nested_owners.insert(module.clone(), owner.clone());

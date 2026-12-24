@@ -95,27 +95,23 @@ impl<'de> Visitor<'de> for WireVisitor {
         let mut fields = BTreeMap::new();
         while let Some(key) = map.next_key::<String>()? {
             let WireValue(value) = map.next_value()?;
-            if let Some(key) = insert_unique(&mut fields, key, value) {
-                return Err(de::Error::custom(format_args!("duplicate object key `{key}`")));
+            if insert_unique(&mut fields, key, value) {
+                return Err(de::Error::custom("an object has a duplicate key"));
             }
         }
         interpret_object(fields).map_err(de::Error::custom)
     }
 }
 
-/// Inserts a field, returning its key back when the object already had one with that name.
-fn insert_unique(
-    fields: &mut BTreeMap<String, Value>,
-    key: String,
-    value: Value,
-) -> Option<String> {
+/// Inserts a field, returning whether the object already had one with that name.
+fn insert_unique(fields: &mut BTreeMap<String, Value>, key: String, value: Value) -> bool {
     use std::collections::btree_map::Entry;
     match fields.entry(key) {
         Entry::Vacant(entry) => {
             entry.insert(value);
-            None
+            false
         }
-        Entry::Occupied(entry) => Some(entry.key().clone()),
+        Entry::Occupied(_) => true,
     }
 }
 
@@ -133,18 +129,8 @@ fn interpret_object(mut fields: BTreeMap<String, Value>) -> Result<Value, String
             }
         }
     }
-    for key in fields.keys() {
-        if let Some(problem) = KeyProblem::of(key) {
-            return Err(match problem {
-                KeyProblem::ReservedPrefix => {
-                    format!("object key {key:?} is not a Convex envelope and is reserved")
-                }
-                KeyProblem::TooLong => format!("an object key {}", problem.describe()),
-                KeyProblem::InvalidCharacter => {
-                    format!("object key {key:?} {}", problem.describe())
-                }
-            });
-        }
+    if let Some(problem) = fields.keys().find_map(|key| KeyProblem::of(key)) {
+        return Err(format!("an object key {}", problem.describe()));
     }
     Ok(Value::Object(fields))
 }

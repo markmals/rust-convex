@@ -63,10 +63,14 @@ impl Reader {
             .and_then(|node| self.read_arguments(node, path.member("arguments")));
         let result =
             members.get("result").and_then(|node| self.read_shape(node, &path.member("result")));
+        let (address, module, name) = (address?, module?, name?);
+        if !self.address_matches(&address, &module, &name, &path) {
+            return None;
+        }
         let function = Function {
-            path: address?,
-            module: module?,
-            name: name?,
+            path: address,
+            module,
+            name,
             kind: kind?,
             arguments: arguments?,
             result: result?,
@@ -74,6 +78,37 @@ impl Reader {
             source,
         };
         source_is_valid.then_some(function)
+    }
+
+    /// Requires the path Convex derives from the module and export name: `<module>:<name>`, or
+    /// just `<module>` for a default export. Generated requests are placed by module and name but
+    /// call the path, so the two must agree.
+    fn address_matches(
+        &mut self,
+        address: &str,
+        module: &[String],
+        name: &str,
+        path: &ContractPath,
+    ) -> bool {
+        if module.is_empty() {
+            self.report(
+                Code::InvalidValue,
+                "A function must belong to a module.",
+                path.member("module"),
+            );
+            return false;
+        }
+        let module_path = module.join("/");
+        let expected =
+            if name == "default" { module_path } else { format!("{module_path}:{name}") };
+        if address == expected {
+            return true;
+        }
+        let message = format!(
+            "The path does not match the function's module and name; expected `{expected}`."
+        );
+        self.report(Code::InvalidValue, message, path.member("path"));
+        false
     }
 
     fn read_arguments(&mut self, node: &JsonValue, path: ContractPath) -> Option<ObjectShape> {

@@ -1,11 +1,11 @@
 //! Lowering shapes to Rust types, declaring the structs and enums they need.
 
-use super::Lowerer;
 use super::names::{NameKind, Registration, Scope};
 use super::unions::Normalized;
+use super::{Lowerer, code};
 use crate::contract::diagnostic::Code;
 use crate::contract::path::ContractPath;
-use crate::contract::{FieldShape, Int64Semantic, ObjectShape, Shape};
+use crate::contract::{FieldShape, Int64Semantic, Literal, ObjectShape, Shape};
 use crate::model::{ItemKind, ItemPath, Presence, RustType, StructField};
 use crate::naming;
 
@@ -116,7 +116,7 @@ impl<'c> Lowerer<'c> {
             }
             Normalized::Literals(variants, nullable) | Normalized::Union(variants, nullable) => {
                 let item = self.declare_nested(parent, base, naming, path);
-                let documentation = vec![format!("One of the values allowed at `{path}`.")];
+                let documentation = vec![format!("One of the values allowed at {}.", code(path))];
                 self.emit_union(&variants, path, &item, documentation);
                 let named = RustType::Named(item);
                 let rust_type = if nullable { RustType::Option(Box::new(named)) } else { named };
@@ -170,12 +170,18 @@ impl<'c> Lowerer<'c> {
             Shape::Tuple { elements } => self.lower_tuple(elements, path, parent, base),
             Shape::Object(object) => {
                 let item = self.declare_nested(parent, base, naming, path);
-                self.emit_struct(object, path, &item, vec![format!("The object at `{path}`.")]);
+                self.emit_struct(
+                    object,
+                    path,
+                    &item,
+                    vec![format!("The object at {}.", code(path))],
+                );
                 RustType::Named(item)
             }
             Shape::Literal(_) => {
                 let item = self.declare_nested(parent, base, naming, path);
-                let documentation = vec![format!("The single literal value allowed at `{path}`.")];
+                let documentation =
+                    vec![format!("The single literal value allowed at {}.", code(path))];
                 self.emit_union(&[(shape, path.member("value"))], path, &item, documentation);
                 RustType::Named(item)
             }
@@ -236,8 +242,9 @@ impl<'c> Lowerer<'c> {
     ) -> RustType {
         if let Shape::Ref { name } = shape
             && let Some(item) = self.named_types.get(name).cloned()
+            && let Some(key_type) = self.named_key_type(name)
         {
-            self.record_keys.insert(item.clone());
+            self.record_keys.insert(key_type);
             return RustType::Named(item);
         }
         let mut parts = KeyParts::default();
@@ -258,10 +265,27 @@ impl<'c> Lowerer<'c> {
             &parts.literals,
             path,
             &item,
-            vec![format!("The keys allowed at `{path}`.")],
+            vec![format!("The keys allowed at {}.", code(path))],
         );
         self.record_keys.insert(item.clone());
         RustType::Named(item)
+    }
+
+    /// The named type a record key reference ends at, when that type can key a record as it is
+    /// declared: a string, an ID, or an enum of string literals. A key that also reaches another
+    /// named union gets its own enum of every literal instead, because the declared enum would
+    /// hold that union as a data-carrying variant.
+    fn named_key_type(&self, name: &str) -> Option<ItemPath> {
+        let mut current = name;
+        while let Some(Shape::Ref { name: next }) = self.contract.types.get(current) {
+            current = next;
+        }
+        let usable = match self.contract.types.get(current)? {
+            Shape::String | Shape::Id { .. } | Shape::Literal(Literal::String(_)) => true,
+            union @ Shape::Union { .. } => only_string_literals(union),
+            _ => false,
+        };
+        usable.then(|| self.named_types.get(current).cloned()).flatten()
     }
 
     fn collect_key_parts(&self, shape: &'c Shape, path: &ContractPath, parts: &mut KeyParts<'c>) {
@@ -398,7 +422,7 @@ impl<'c> Lowerer<'c> {
             }
             _ => {}
         }
-        let mut lines = vec![format!("The `{}` {role}.", field.name)];
+        let mut lines = vec![format!("The {} {role}.", code(&field.name))];
         if !notes.is_empty() {
             lines.push(String::new());
             lines.push(notes.join(" "));
@@ -426,11 +450,21 @@ impl<'c> Lowerer<'c> {
             Naming::Derived(key) => (base.to_owned(), key.clone(), format!("the type of `{key}`")),
         };
         let registration =
-            Registration { name: &name, kind: NameKind::Type, label, key: Some(key) };
+            Registration { name: &name, kind: NameKind::Type, label, key: Some(key.clone()) };
         self.register(&module, &registration, Some(origin));
         let mut item = module;
         item.push(name);
+        self.item_keys.insert(item.clone(), key);
         item
+    }
+}
+
+/// Whether every leaf of an inline union, nested unions included, is a string literal.
+fn only_string_literals(shape: &Shape) -> bool {
+    match shape {
+        Shape::Literal(Literal::String(_)) => true,
+        Shape::Union { variants } => variants.iter().all(only_string_literals),
+        _ => false,
     }
 }
 

@@ -15,7 +15,8 @@ pub enum PathSegment {
 /// A wire value that does not match the type decoding it.
 ///
 /// The error records where the mismatch is, as a path from the outermost value, and why. Its
-/// message never includes the offending value, which may be user data.
+/// message never includes a value, which may be user data, though its path names object keys,
+/// and a record's keys are data.
 ///
 /// ```
 /// use rust_convex::{Decode, PathSegment, Value};
@@ -118,7 +119,10 @@ impl Error for DecodeError {}
 /// beginning with `$`, which Convex reserves for envelopes such as `$integer`, one containing a
 /// character other than printable ASCII, or one longer than 1024 characters. These are the rules
 /// the official JavaScript client enforces. Nothing is sent when encoding fails.
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// The key and where it is may be user data, so neither the message nor the `Debug` output shows
+/// them; code that needs them reads [`EncodeError::key`] and [`EncodeError::path`].
+#[derive(Clone, PartialEq, Eq)]
 pub struct EncodeError {
     reversed_path: Vec<PathSegment>,
     key: String,
@@ -183,16 +187,18 @@ impl EncodeError {
     }
 }
 
+impl fmt::Debug for EncodeError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("EncodeError")
+            .field("problem", &self.problem)
+            .finish_non_exhaustive()
+    }
+}
+
 impl fmt::Display for EncodeError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.problem {
-            KeyProblem::TooLong => write!(formatter, "an object key {}", self.problem.describe())?,
-            _ => write!(formatter, "object key {:?} {}", self.key, self.problem.describe())?,
-        }
-        if !self.reversed_path.is_empty() {
-            write!(formatter, " at `{}`", RenderedPath(&self.reversed_path))?;
-        }
-        Ok(())
+        write!(formatter, "an object key {}", self.problem.describe())
     }
 }
 

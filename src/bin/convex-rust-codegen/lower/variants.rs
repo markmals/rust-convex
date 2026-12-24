@@ -17,7 +17,7 @@ impl Lowerer<'_> {
             Shape::Literal(literal) => literal_variant_name(literal),
             Shape::Ref { name } => self.named_types.get(name).and_then(|item| item.last().cloned()),
             Shape::Object(_) => match tags.map(Vec::as_slice) {
-                Some([Literal::String(tag)]) => naming::upper_camel(tag),
+                Some([tag]) => literal_variant_name(tag),
                 _ => Some("Object".to_owned()),
             },
             Shape::String => Some("String".to_owned()),

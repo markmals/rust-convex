@@ -108,7 +108,8 @@ fn paths_resolve_relative_to_the_configuration_file() {
 
 #[test]
 fn a_name_override_must_be_a_rust_identifier() {
-    for value in ["not an identifier", "2Fast", "self"] {
+    // `__` is an identifier, but the type module named after it would have no name.
+    for value in ["not an identifier", "2Fast", "self", "__"] {
         let scratch = Scratch::new();
         let body = configuration_naming(&[&format!("\"functions[trips:list]\" = \"{value}\"")]);
         let config = configuration_with(&scratch, &body);

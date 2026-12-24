@@ -44,6 +44,8 @@ struct Lowerer<'c> {
     module_namespaces: HashMap<String, Vec<String>>,
     /// Modules of nested types, by module path, with the item whose types they hold.
     nested_owners: HashMap<Vec<String>, ItemPath>,
+    /// The `[names]` key that renames each declared type, which also renames its module.
+    item_keys: HashMap<ItemPath, ContractPath>,
     /// Enums used as record keys, which implement `ObjectKey`.
     record_keys: BTreeSet<ItemPath>,
     /// The backend source of the function being lowered, for diagnostics.
@@ -62,6 +64,7 @@ impl<'c> Lowerer<'c> {
             table_types: BTreeMap::new(),
             module_namespaces: HashMap::new(),
             nested_owners: HashMap::new(),
+            item_keys: HashMap::new(),
             record_keys: BTreeSet::new(),
             source: None,
         }
@@ -114,7 +117,7 @@ impl<'c> Lowerer<'c> {
             let item = self.declare_type(&namespace, &rust_name, &path, path.to_string());
             self.insert_item(
                 &item,
-                vec![format!("The `{name}` table, which brands its document IDs.")],
+                vec![format!("The {} table, which brands its document IDs.", code(name))],
                 ItemKind::Table { wire_name: name.to_owned() },
             );
             self.table_types.insert(name.to_owned(), item);
@@ -179,7 +182,7 @@ impl<'c> Lowerer<'c> {
             parent.push(naming::escaped(&name));
             self.scopes.insert(parent.clone(), Scope::module(&[]));
             self.module_mut(&parent).documentation =
-                vec![format!("Functions in the `{module_path}` module.")];
+                vec![format!("Functions in the {} module.", code(&module_path))];
             self.module_namespaces.insert(module_path, parent.clone());
         }
         parent
@@ -202,7 +205,7 @@ impl<'c> Lowerer<'c> {
             &function.result,
             &result_path,
             &output,
-            vec![format!("The decoded result of `{}`.", function.path)],
+            vec![format!("The decoded result of {}.", code(&function.path))],
         );
         let request_info =
             RequestInfo { kind: function.kind, function_path: function.path.clone(), output };
@@ -236,7 +239,7 @@ impl<'c> Lowerer<'c> {
                 &table.document,
                 &path,
                 &document,
-                vec![format!("A document in the `{}` table.", table.name)],
+                vec![format!("A document in the {} table.", code(&table.name))],
             );
         }
     }
@@ -251,7 +254,7 @@ impl<'c> Lowerer<'c> {
                 shape,
                 &ContractPath::named_type(key),
                 &item,
-                vec![format!("The contract's `{key}` type.")],
+                vec![format!("The contract's {} type.", code(key))],
             );
         }
     }
@@ -275,6 +278,13 @@ impl<'c> Lowerer<'c> {
     }
 }
 
+/// Backend text as an inline code span in generated documentation. A backtick in the text would
+/// end the span and let the rest act as Markdown (a link, or a code fence rustdoc runs as a
+/// doctest), so it becomes `'`.
+pub(super) fn code(text: impl std::fmt::Display) -> String {
+    format!("`{}`", text.to_string().replace('`', "'"))
+}
+
 fn references_storage(shape: &Shape) -> bool {
     match shape {
         Shape::Id { table } => table == "_storage",
@@ -294,13 +304,13 @@ fn request_documentation(function: &Function) -> Vec<String> {
         FunctionKind::Action => ("action", "action"),
     };
     let mut lines = vec![
-        format!("Calls the `{}` {kind}.", function.path),
+        format!("Calls the {} {kind}.", code(&function.path)),
         String::new(),
         format!("Constructing a request performs no I/O; pass it to `Client::{method}`."),
     ];
     if let Some(source) = &function.source {
         lines.push(String::new());
-        lines.push(format!("Defined in `{source}`."));
+        lines.push(format!("Defined in {}.", code(source)));
     }
     lines.push(String::new());
     lines.push(

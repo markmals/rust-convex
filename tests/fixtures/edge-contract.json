@@ -695,6 +695,146 @@
       "arguments": {
         "fields": [
           {
+            "name": "filter",
+            "optional": false,
+            "type": {
+              "fields": [
+                {
+                  "name": "name",
+                  "optional": false,
+                  "type": {
+                    "kind": "string"
+                  }
+                }
+              ],
+              "kind": "object"
+            }
+          },
+          {
+            "name": "index",
+            "optional": false,
+            "type": {
+              "key": {
+                "kind": "string"
+              },
+              "kind": "record",
+              "value": {
+                "key": {
+                  "kind": "string"
+                },
+                "kind": "record",
+                "value": {
+                  "element": {
+                    "kind": "union",
+                    "variants": [
+                      {
+                        "kind": "id",
+                        "table": "trips"
+                      },
+                      {
+                        "kind": "null"
+                      }
+                    ]
+                  },
+                  "kind": "array"
+                }
+              }
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "kind": "query",
+      "module": [
+        "inception"
+      ],
+      "name": "inception",
+      "path": "inception:inception",
+      "result": {
+        "fields": [
+          {
+            "name": "2fa",
+            "optional": false,
+            "type": {
+              "fields": [
+                {
+                  "name": "method",
+                  "optional": false,
+                  "type": {
+                    "kind": "union",
+                    "variants": [
+                      {
+                        "kind": "literal",
+                        "value": "sms"
+                      },
+                      {
+                        "kind": "literal",
+                        "value": "totp"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "kind": "object"
+            }
+          },
+          {
+            "name": "byAlias",
+            "optional": false,
+            "type": {
+              "key": {
+                "kind": "ref",
+                "name": "KeyAlias"
+              },
+              "kind": "record",
+              "value": {
+                "kind": "float64"
+              }
+            }
+          },
+          {
+            "name": "byMixed",
+            "optional": false,
+            "type": {
+              "key": {
+                "kind": "ref",
+                "name": "MixedKey"
+              },
+              "kind": "record",
+              "value": {
+                "kind": "float64"
+              }
+            }
+          },
+          {
+            "name": "event",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Event"
+            }
+          },
+          {
+            "name": "outcome",
+            "optional": false,
+            "type": {
+              "kind": "ref",
+              "name": "Outcome"
+            }
+          }
+        ],
+        "kind": "object"
+      },
+      "source": {
+        "file": "convex/inception.ts",
+        "line": 3
+      },
+      "typeSource": "inferred"
+    },
+    {
+      "arguments": {
+        "fields": [
+          {
             "name": "byOwner",
             "optional": false,
             "type": {
@@ -1286,6 +1426,128 @@
         }
       ]
     },
+    "Event": {
+      "kind": "union",
+      "variants": [
+        {
+          "fields": [
+            {
+              "name": "f0",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f1",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f10",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f11",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f2",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f3",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f4",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f5",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f6",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f7",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f8",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "f9",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "kind",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": "visit"
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "fields": [
+            {
+              "name": "kind",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": "note"
+              }
+            },
+            {
+              "name": "text",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        }
+      ]
+    },
     "Extremes": {
       "kind": "union",
       "variants": [
@@ -1328,6 +1590,10 @@
         "kind": "boolean"
       }
     },
+    "KeyAlias": {
+      "kind": "ref",
+      "name": "Status"
+    },
     "Lookup": {
       "key": {
         "kind": "ref",
@@ -1349,6 +1615,19 @@
         }
       ]
     },
+    "MixedKey": {
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "literal",
+          "value": "other"
+        },
+        {
+          "kind": "ref",
+          "name": "Status"
+        }
+      ]
+    },
     "Note": {
       "kind": "union",
       "variants": [
@@ -1362,6 +1641,51 @@
               "optional": false,
               "type": {
                 "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        }
+      ]
+    },
+    "Outcome": {
+      "kind": "union",
+      "variants": [
+        {
+          "fields": [
+            {
+              "name": "ok",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": true
+              }
+            },
+            {
+              "name": "value",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            }
+          ],
+          "kind": "object"
+        },
+        {
+          "fields": [
+            {
+              "name": "error",
+              "optional": false,
+              "type": {
+                "kind": "string"
+              }
+            },
+            {
+              "name": "ok",
+              "optional": false,
+              "type": {
+                "kind": "literal",
+                "value": false
               }
             }
           ],

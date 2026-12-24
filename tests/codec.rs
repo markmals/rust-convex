@@ -145,6 +145,20 @@ fn duplicate_keys_are_rejected() {
 }
 
 #[test]
+fn key_errors_never_repeat_the_key() {
+    let email = "jane.doe@example.com";
+    let duplicate = Value::from_json(&format!(r#"{{"{email}":1,"{email}":2}}"#)).unwrap_err();
+    assert!(!duplicate.to_string().contains(email), "{duplicate}");
+
+    let record = object([("byEmail", object([("jane.doe@example.comé", Value::Boolean(true))]))]);
+    let encoding = record.to_json().unwrap_err();
+    assert!(!encoding.to_string().contains(email), "{encoding}");
+    assert!(!format!("{encoding:?}").contains(email), "{encoding:?}");
+    assert_eq!(encoding.key(), "jane.doe@example.comé");
+    assert_eq!(encoding.path(), [key("byEmail")]);
+}
+
+#[test]
 fn invalid_json_is_rejected() {
     for json in ["", "{", "[1,]", "1 2", "{'a':1}"] {
         assert_rejected(json);
@@ -176,7 +190,8 @@ fn to_json_rejects_reserved_keys_with_their_path() {
     let error = nested.to_json().expect_err("a `$` key cannot be written");
     assert_eq!(error.key(), "$bad");
     assert_eq!(error.path(), [key("items"), PathSegment::Index(1)]);
-    assert!(error.to_string().contains("`items[1]`"), "{error}");
+    // Keys and paths come from arguments, which may be user data, so the message names neither.
+    assert_eq!(error.to_string(), "an object key begins with `$`, which Convex reserves");
 
     let disguised_integer = object([("$integer", text("BQAAAAAAAAA="))]);
     let error = disguised_integer.to_json().expect_err("a `$` key cannot be written");
