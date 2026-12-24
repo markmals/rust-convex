@@ -1,0 +1,4 @@
+# The exporter's fixture backend: a real convex-contract-exporter output, so the consumer compiles
+# what a backend actually produces.
+contract = "../tests/fixtures/exporter-backend.json"
+output = "src/convex_api.rs"

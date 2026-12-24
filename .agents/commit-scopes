@@ -14,3 +14,5 @@ lib
 consumer
 # What crates.io receives: Cargo.toml metadata, `include`, the README and license.
 package
+# The generator: src/bin/convex-rust-codegen/ and the code it emits.
+codegen

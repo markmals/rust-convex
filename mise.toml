@@ -86,8 +86,9 @@ run = "workbench beads close --output text"
 
 [tasks.test]
 alias = "t"
-description = "Run the unit tests and doctests, the README's examples included"
-run = "cargo test --locked"
+description = "Run the unit tests, integration tests, and doctests, the generator's and the README's examples included"
+# `--all-features` builds and tests the `convex-rust-codegen` binary, which needs `codegen`.
+run = "cargo test --locked --all-features"
 
 [tasks.doc]
 description = "Build the rustdoc docs.rs will publish; any warning, such as a broken link, is an error"
@@ -108,12 +109,13 @@ env = { CARGO_TARGET_DIR = "{{config_root}}/target/crate", CARGO_BUILD_BUILD_DIR
 run = "cargo package --locked --allow-dirty"
 
 [tasks.consumer]
-description = "Lint and test consumer/, a downstream crate, against the packaged crate"
+description = "Check consumer/'s generated module with the packaged generator, then lint and test consumer/ against the packaged crate"
 depends = ["package"]
-run = [
-    "cargo clippy --manifest-path consumer/Cargo.toml --target-dir target/consumer --all-targets --quiet -- -D warnings",
-    "cargo test --manifest-path consumer/Cargo.toml --target-dir target/consumer",
-]
+run = "scripts/consumer"
+
+[tasks."verify:field-guide"]
+description = "Generate Field Guide's API from its contract (FIELD_GUIDE_CONTRACT, default the sibling checkout) and build it with Clippy, rustdoc, and a smoke test"
+run = "scripts/verify-field-guide"
 
 [tasks."publish:dry-run"]
 description = "Rehearse the upload against crates.io without credentials: metadata, dependency sources, the index"

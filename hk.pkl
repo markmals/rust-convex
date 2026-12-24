@@ -42,12 +42,13 @@ local linters = new Mapping<String, Step> {
         fix = "rustfmt --edition 2024 {{files}}"
     }
 
-    // Every target, every warning an error: the builtin's default checks only the library and
-    // lets warnings through.
+    // Every target and feature, every warning an error: the builtin's default checks only the
+    // library and lets warnings through, and without `--all-features` the generator binary and
+    // its tests would not be linted.
     ["cargo_clippy"] = (Builtins.cargo_clippy) {
         exclude = "consumer/**"
-        check = "cargo clippy --locked --all-targets --quiet -- -D warnings"
-        fix = "cargo clippy --locked --all-targets --fix --allow-dirty --allow-staged --quiet -- -D warnings"
+        check = "cargo clippy --locked --all-targets --all-features --quiet -- -D warnings"
+        fix = "cargo clippy --locked --all-targets --all-features --fix --allow-dirty --allow-staged --quiet -- -D warnings"
     }
 }
 

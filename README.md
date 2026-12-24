@@ -1,8 +1,51 @@
 # rust-convex
 
-`rust-convex` gives Rust applications and command-line tools a compiler-checked contract with a Convex backend. It reads the same format version 1 `convex-contract.json` that [swift-convex](https://github.com/markmals/swift-convex) consumes, exported from the backend by [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter). [`VISION.md`](VISION.md) describes what the project is for.
+`rust-convex` gives Rust applications and command-line tools a compiler-checked contract with a Convex backend. `convex-rust-codegen` turns the backend's `convex-contract.json`, the format version 1 contract that [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter) writes and [swift-convex](https://github.com/markmals/swift-convex) also reads, into a Rust module with one request type per public function. A small, stateless HTTP client calls them:
 
-The library is being designed in [proposal 0001](proposals/); it has no public API yet.
+```rust,ignore
+use std::time::Duration;
+
+use rust_convex::Client;
+
+use crate::convex_api::events;
+
+let client = Client::new("https://happy-otter-123.convex.cloud")?
+    .with_auth_token(access_token)
+    .with_timeout(Duration::from_secs(30));
+
+let visits = client.query(&events::Search { trip_id, text: "museum".to_owned() }).await?;
+for event in visits {
+    client
+        .mutation(&events::SetStatus { event_id: event.id, status: events::set_status::Status::Completed })
+        .await?;
+}
+```
+
+`events::SetStatus` fixes the function path, its kind, its arguments, and its result type. Omitting an argument, passing another table's ID, or handing a mutation to `query` does not compile. Each call is one `POST` to the deployment's HTTP API in Convex's lossless value encoding, so Int64, bytes, NaN, and the difference between a missing field and `null` all survive. [`VISION.md`](VISION.md) describes what the project is for.
+
+## Install
+
+The repository is private and the crate is not on crates.io yet. Depend on a release tag, and install the generator from the same tag:
+
+```toml
+[dependencies]
+rust-convex = { git = "https://github.com/markmals/rust-convex", tag = "v0.1.0" }
+```
+
+```sh
+cargo install --git https://github.com/markmals/rust-convex --tag v0.1.0 --features codegen --locked rust-convex
+```
+
+The client needs a Tokio runtime and uses rustls, so no system OpenSSL is required. The minimum supported Rust version is the `rust-version` in [`Cargo.toml`](Cargo.toml).
+
+## Use
+
+1. Export the contract in the backend repository: `npx convex-contract-export --project convex/tsconfig.json --output contracts/convex-contract.json`.
+2. Add `convex-rust.toml` beside your crate's `Cargo.toml`, with `contract = "../contracts/convex-contract.json"` and `output = "src/convex_api.rs"`.
+3. Run `convex-rust-codegen --config convex-rust.toml`, commit `src/convex_api.rs`, and mount it with `pub mod convex_api;`.
+4. Run `convex-rust-codegen --config convex-rust.toml --check` in your gate beside the exporter's `--check`, so a backend change fails until both files are regenerated.
+
+[Calling Convex from Rust](guides/using-rust-convex.md) walks through authentication, deadlines, errors, and presence. [Generating Rust from a Convex contract](guides/contract-format.md) is the reference for the generator: options, configuration, the generated module's layout, type mapping, naming, and the contract shapes it refuses.
 
 ## Getting started
 
@@ -14,16 +57,17 @@ mise run setup               # crates, this machine's Beads replica, git hooks
 mise run check               # the gate
 ```
 
-| Task                       | What it does                                                                               |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `mise run test`            | Unit tests and doctests, the examples in this README included                              |
-| `mise run doc`             | The rustdoc docs.rs will publish; warnings are errors                                      |
-| `mise run package`         | Build the `.crate` into `target/crate/package/` and verify that it compiles                |
-| `mise run consumer`        | Lint and test `consumer/`, a downstream crate, against the packaged crate                  |
-| `mise run publish:dry-run` | Rehearse the crates.io upload without credentials                                          |
-| `mise run fmt`             | Format in place (rustfmt, dprint); accepts paths                                           |
-| `mise run check`           | The single blocking gate: all of the above plus Clippy, formatting, workflows, and records |
-| `mise run status`          | Where the work stands: phase, next action, who acts                                        |
+| Task                          | What it does                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `mise run test`               | Unit, integration, and generator tests and doctests, with every feature                    |
+| `mise run doc`                | The rustdoc docs.rs will publish; warnings are errors                                      |
+| `mise run package`            | Build the `.crate` into `target/crate/package/` and verify that it compiles                |
+| `mise run consumer`           | Check `consumer/`'s generated module with the packaged generator, then lint and test it    |
+| `mise run publish:dry-run`    | Rehearse the crates.io upload without credentials                                          |
+| `mise run fmt`                | Format in place (rustfmt, dprint); accepts paths                                           |
+| `mise run check`              | The single blocking gate: all of the above plus Clippy, formatting, workflows, and records |
+| `mise run status`             | Where the work stands: phase, next action, who acts                                        |
+| `mise run verify:field-guide` | Generate Field Guide's API from its private contract and build it as a downstream crate    |
 
 `mise tasks` lists all of them. The gate needs no credentials, but `publish:dry-run` reads the crates.io index, so it needs the network.
 
@@ -32,7 +76,10 @@ mise run check               # the gate
 | Path                                               | What it holds                                                                               |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `src/`                                             | The library, its unit tests, and its doctests                                               |
-| `consumer/`                                        | A separate crate that depends on the packaged library and tests its public API from outside |
+| `src/bin/convex-rust-codegen/`                     | The generator (feature `codegen`): contract reading, lowering, rendering                    |
+| `tests/`                                           | Client tests against a fake deployment, codec tests, generator tests, and fixture contracts |
+| `scripts/`                                         | The consumer gate and the Field Guide verification behind their `mise` tasks                |
+| `consumer/`                                        | A separate crate with a generated module, tested against the packaged library from outside  |
 | `Cargo.toml`                                       | Package metadata, the files crates.io receives (`include`), and the lint policy             |
 | `mise.toml`, `hk.pkl`                              | Tools, tasks, and git hooks                                                                 |
 | `knope.toml`                                       | Versions, changelog, and releases                                                           |

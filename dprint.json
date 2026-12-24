@@ -15,6 +15,7 @@
     },
     "excludes": [
         "target/**",
+        "tests/fixtures/**",
         ".beads/**",
         "Cargo.lock",
         "mise.lock",

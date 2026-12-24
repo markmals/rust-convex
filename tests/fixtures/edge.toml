@@ -1,0 +1,7 @@
+contract = "edge-contract.json"
+output = "../generated/edge_api.rs"
+
+[names]
+"functions[misc:everything].arguments[byOwner]" = "owner_index"
+"types[Shape].variants[1]" = "Square"
+"types[Shape].variants[2]" = "Weighted"

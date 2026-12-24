@@ -3,17 +3,45 @@ name = "rust-convex"
 # Knope owns this version (and Cargo.lock's and consumer/Cargo.toml's copies of it): change files
 # in `.changeset/` bump it in the release pull request. Do not edit it by hand.
 version = "0.0.0"
+categories = ["api-bindings", "development-tools"]
 edition = "2024"
 # The published crate is exactly these files plus the manifest and lockfile Cargo adds. Everything
 # else in the repository (tasks, workflows, records, the consumer) stays out of the upload.
 # `mise run consumer` builds against the result, so a file missing here fails the gate.
 include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
+keywords = ["convex", "codegen", "api-client"]
 readme = "README.md"
 repository = "https://github.com/markmals/rust-convex"
 # The oldest Rust this crate promises to build with. It equals the pinned toolchain because that
 # is the only one the gate builds with; lowering it is a promise that needs its own CI job.
 rust-version = "1.100"
 description = "Typed Convex function calls for Rust, generated from a backend contract"
+
+[features]
+# Builds the `convex-rust-codegen` binary. Library users compile none of the generator.
+codegen = ["dep:toml"]
+
+[dependencies]
+base64 = "0.23"
+# `rustls` alone: HTTPS without OpenSSL, and none of reqwest's other defaults (HTTP/2, charset
+# detection, system proxy settings), which one-shot JSON calls do not use.
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+serde = { version = "1", features = ["derive"] }
+# `float_roundtrip` parses every Float64 exactly; the default parser may be off by one ULP.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = { version = "1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[[bin]]
+name = "convex-rust-codegen"
+required-features = ["codegen"]
+
+# Runs the generator binary, so it needs the feature that builds it.
+[[test]]
+name = "codegen"
+required-features = ["codegen"]
 
 # Lint levels are part of the gate: Clippy and rustdoc run with `-D warnings`, so every `warn`
 # here fails `mise run check`. Silence one on the item with `#[expect(..., reason = "...")]`.
