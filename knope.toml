@@ -1,0 +1,64 @@
+# Knope owns the crate's version, changelog, and GitHub releases. Change files in `.changeset/` are
+# the only source of version bumps: Scoped Commits subjects are not Conventional Commits.
+
+[package]
+versioned_files = [
+    "Cargo.toml",
+    # Knope updates the lockfile's entry for the package Cargo.toml names, so `--locked` holds.
+    "Cargo.lock",
+    # The consumer depends on the directory `cargo package` unpacks, which carries the version.
+    { path = "consumer/Cargo.toml", regex = 'target/crate/package/rust-convex-(?<version>[^"]+)' },
+]
+changelog = "CHANGELOG.md"
+
+[changes]
+ignore_conventional_commits = true
+
+[release_notes]
+change_templates = [
+    "### $summary\n\n$details",
+    "* $summary by @$pr_author_login in #$pr_number",
+    "* $summary",
+]
+
+[github]
+owner = "markmals"
+repo = "rust-convex"
+
+# `.github/workflows/prepare-release.yml` runs this on every push to `main`: it keeps one release
+# pull request open from the `release` branch, showing the next version and its changelog entry.
+[[workflows]]
+name = "prepare-release"
+
+[[workflows.steps]]
+type = "Command"
+command = "git switch -c release"
+
+[[workflows.steps]]
+type = "PrepareRelease"
+
+[[workflows.steps]]
+type = "Command"
+command = "git commit -m \"release: prepare $version\""
+
+[[workflows.steps]]
+type = "Command"
+command = "git push --force --set-upstream origin release"
+
+[[workflows.steps]]
+type = "CreatePullRequest"
+base = "main"
+
+[workflows.steps.title]
+template = "release: prepare $version"
+
+[workflows.steps.body]
+template = "Merging this pull request releases rust-convex $version: it reruns `mise run check` on the merged commit, publishes the crate to crates.io (once trusted publishing is configured), tags `v$version`, and publishes the GitHub release with these notes.\n\n$changelog"
+
+# `.github/workflows/release.yml` runs this when the release pull request merges, after the gate
+# has passed and the crate is on crates.io.
+[[workflows]]
+name = "release"
+
+[[workflows.steps]]
+type = "Release"

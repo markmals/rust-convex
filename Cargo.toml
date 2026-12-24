@@ -1,0 +1,43 @@
+[package]
+name = "rust-convex"
+# Knope owns this version (and Cargo.lock's and consumer/Cargo.toml's copies of it): change files
+# in `.changeset/` bump it in the release pull request. Do not edit it by hand.
+version = "0.0.0"
+edition = "2024"
+# The published crate is exactly these files plus the manifest and lockfile Cargo adds. Everything
+# else in the repository (tasks, workflows, records, the consumer) stays out of the upload.
+# `mise run consumer` builds against the result, so a file missing here fails the gate.
+include = ["/src/**/*.rs", "/README.md", "/LICENSE"]
+readme = "README.md"
+repository = "https://github.com/markmals/rust-convex"
+# The oldest Rust this crate promises to build with. It equals the pinned toolchain because that
+# is the only one the gate builds with; lowering it is a promise that needs its own CI job.
+rust-version = "1.100"
+description = "Typed Convex function calls for Rust, generated from a backend contract"
+
+# Lint levels are part of the gate: Clippy and rustdoc run with `-D warnings`, so every `warn`
+# here fails `mise run check`. Silence one on the item with `#[expect(..., reason = "...")]`.
+[lints.rust]
+# Every public item is documented; docs.rs is the crate's reference.
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+# A `pub` item no public path reaches is dead or a missing `pub(crate)`.
+unreachable_pub = "warn"
+# A promise to every downstream user. Lift it deliberately, with `undocumented_unsafe_blocks`.
+unsafe_code = "forbid"
+
+[lints.clippy]
+# `#[allow]` outlives the problem it hid; `#[expect]` fails once the code no longer needs it.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# Numeric casts that silently lose data.
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+# A public fallible or panicking function says when it does either.
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+# Ignoring the result of a pure function is a caller bug the compiler can point out.
+must_use_candidate = "warn"
+
+[lints.rustdoc]
+missing_crate_level_docs = "warn"
