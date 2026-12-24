@@ -2,7 +2,7 @@
 id: proposal.0001
 title: Typed Convex Contracts for Rust
 authors: [Claude Code agent]
-status: awaiting-implementation
+status: active-review
 pull-request: https://github.com/markmals/rust-convex/pull/1
 issues: []
 supersedes: []
