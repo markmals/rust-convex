@@ -87,15 +87,15 @@ Each call is one HTTP request to the deployment's `/api/query`, `/api/mutation`,
 
 Every failure is a `rust_convex::Error` naming the function path. Match the variants you can act on and keep a wildcard arm, because more may be added:
 
-| Variant           | Meaning                                                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `Application`     | The function threw a `ConvexError`. `data()` is its payload; `decode_data::<T>()` decodes it to your type. |
-| `Function`        | The function failed without application data: an uncaught exception or rejected arguments.                 |
-| `Http`            | The deployment answered with an HTTP error status, such as 401 for a token it does not accept.             |
-| `Transport`       | The request did not complete: connection, TLS, deadline, or a broken response stream.                      |
-| `InvalidResponse` | The deployment's answer was not a Convex function response.                                                |
-| `Encode`          | An argument could not be encoded (a dynamic object key beginning with `$`); nothing was sent.              |
-| `Decode`          | The result did not match the generated `Output`, usually because the deployment and the contract differ.   |
+| Variant           | Meaning                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Application`     | The function threw a `ConvexError`. `data()` is its payload; `decode_data::<T>()` decodes it to your type.                       |
+| `Function`        | The function failed without application data: an uncaught exception or rejected arguments.                                       |
+| `Http`            | The deployment answered with an HTTP error status, such as 401 for a token it does not accept.                                   |
+| `Transport`       | The request did not complete: connection, TLS, deadline, or a broken response stream.                                            |
+| `InvalidResponse` | The deployment's answer was not a Convex function response.                                                                      |
+| `Encode`          | An argument could not be encoded: a dynamic object key Convex does not accept, such as one beginning with `$`. Nothing was sent. |
+| `Decode`          | The result did not match the generated `Output`, usually because the deployment and the contract differ.                         |
 
 ```rust,ignore
 match client.mutation(&auth::SignInWithUsernamePassword { username, password }).await {

@@ -184,6 +184,26 @@ fn to_json_rejects_reserved_keys_with_their_path() {
 }
 
 #[test]
+fn object_keys_follow_the_convex_field_name_rules_in_both_directions() {
+    for invalid in ["café", "tab\there", "\u{7f}", &"k".repeat(1025)] {
+        let value = object([(invalid, Value::Null)]);
+        let error = value.to_json().expect_err("not a Convex field name");
+        assert_eq!(error.key(), invalid);
+        let json = format!("{{{}: null}}", write(&text(invalid)));
+        assert!(Value::from_json(&json).is_err(), "{json} should not parse");
+    }
+    let long = object([("k".repeat(1025).as_str(), Value::Null)]).to_json().unwrap_err();
+    assert_eq!(long.to_string(), "an object key is longer than the 1024 characters Convex allows");
+
+    // The official client accepts these, so the codec does too; record-key validators are the
+    // backend's to enforce.
+    for valid in ["", "_id", "dark-mode", "with space", "~!@#", &"k".repeat(1024)] {
+        let value = object([(valid, Value::Boolean(true))]);
+        assert_eq!(parse(&write(&value)), value, "{valid:?}");
+    }
+}
+
+#[test]
 fn json_numbers_are_always_float64() {
     assert_eq!(parse("1"), Value::Float64(1.0));
     assert_eq!(

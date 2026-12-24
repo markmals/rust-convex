@@ -114,17 +114,55 @@ impl Error for DecodeError {}
 
 /// A value that cannot be written as Convex-encoded JSON.
 ///
-/// The only such value is an object with a key beginning with `$`, which Convex reserves for
-/// envelopes such as `$integer`. Nothing is sent when encoding fails.
+/// The only such value is an object with a key Convex does not accept as a field name: one
+/// beginning with `$`, which Convex reserves for envelopes such as `$integer`, one containing a
+/// character other than printable ASCII, or one longer than 1024 characters. These are the rules
+/// the official JavaScript client enforces. Nothing is sent when encoding fails.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EncodeError {
     reversed_path: Vec<PathSegment>,
     key: String,
+    problem: KeyProblem,
+}
+
+/// Why Convex rejects an object key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum KeyProblem {
+    ReservedPrefix,
+    InvalidCharacter,
+    TooLong,
+}
+
+impl KeyProblem {
+    /// The longest field name Convex accepts.
+    pub(crate) const MAX_LENGTH: usize = 1024;
+
+    /// What is wrong with `key` as a Convex field name, if anything.
+    pub(crate) fn of(key: &str) -> Option<Self> {
+        if key.starts_with('$') {
+            Some(Self::ReservedPrefix)
+        } else if !key.bytes().all(|byte| (0x20..0x7f).contains(&byte)) {
+            Some(Self::InvalidCharacter)
+        } else if key.len() > Self::MAX_LENGTH {
+            Some(Self::TooLong)
+        } else {
+            None
+        }
+    }
+
+    /// The problem as the end of a sentence about the key.
+    pub(crate) fn describe(self) -> &'static str {
+        match self {
+            Self::ReservedPrefix => "begins with `$`, which Convex reserves",
+            Self::InvalidCharacter => "contains a character other than printable ASCII",
+            Self::TooLong => "is longer than the 1024 characters Convex allows",
+        }
+    }
 }
 
 impl EncodeError {
-    pub(crate) fn reserved_key(key: &str) -> Self {
-        Self { reversed_path: Vec::new(), key: key.to_owned() }
+    pub(crate) fn invalid_key(key: &str, problem: KeyProblem) -> Self {
+        Self { reversed_path: Vec::new(), key: key.to_owned(), problem }
     }
 
     pub(crate) fn at_segment(mut self, segment: PathSegment) -> Self {
@@ -132,13 +170,13 @@ impl EncodeError {
         self
     }
 
-    /// The path of the object holding the reserved key, from the outermost value inward.
+    /// The path of the object holding the invalid key, from the outermost value inward.
     #[must_use]
     pub fn path(&self) -> Vec<PathSegment> {
         self.reversed_path.iter().rev().cloned().collect()
     }
 
-    /// The reserved key.
+    /// The invalid key.
     #[must_use]
     pub fn key(&self) -> &str {
         &self.key
@@ -147,7 +185,10 @@ impl EncodeError {
 
 impl fmt::Display for EncodeError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "object key `{}` begins with `$`, which Convex reserves", self.key)?;
+        match self.problem {
+            KeyProblem::TooLong => write!(formatter, "an object key {}", self.problem.describe())?,
+            _ => write!(formatter, "object key {:?} {}", self.key, self.problem.describe())?,
+        }
         if !self.reversed_path.is_empty() {
             write!(formatter, " at `{}`", RenderedPath(&self.reversed_path))?;
         }

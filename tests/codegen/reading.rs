@@ -4,8 +4,9 @@
 use std::ffi::OsStr;
 
 use crate::support::shapes::{
-    Contract, SOURCE_HASH, array, bytes, dynamic, float64, function_at, id, int64, literal, object,
-    query, record, reference, required, sample, string, table, table_with_document, text, union,
+    Contract, SOURCE_HASH, array, bytes, dynamic, float64, function_at, id, int64, literal, null,
+    object, query, record, reference, required, sample, string, table, table_with_document, text,
+    union,
 };
 use crate::support::{codegen, generate};
 
@@ -355,4 +356,53 @@ fn a_non_canonical_integer_literal_is_reported() {
     let contract = sample().function(query("trips:search", [required("value", short)], string()));
 
     generate(&contract.json()).reported("functions[trips:search].arguments[value]");
+}
+
+#[test]
+fn field_names_convex_rejects_are_reported() {
+    for name in ["$bad", "café", "line\nbreak", &"k".repeat(1025)] {
+        let contract = sample().function(query("trips:search", [required(name, string())], null()));
+
+        let generated = generate(&contract.json());
+
+        let line = generated.reported("functions[trips:search].arguments[");
+        assert!(line.contains("not one Convex accepts"), "{line}");
+    }
+}
+
+#[test]
+fn record_key_literals_convex_rejects_are_reported() {
+    let keys = union([text("fine"), text("$reserved")]);
+    let contract = sample().function(query(
+        "trips:search",
+        [required("flags", record(keys, string()))],
+        null(),
+    ));
+
+    let generated = generate(&contract.json());
+
+    generated.reported("functions[trips:search].arguments[flags].key");
+}
+
+#[test]
+fn backend_text_never_escapes_comments_in_the_generated_module() {
+    let injection = "x\npub fn injected() {}\n//";
+    let json = sample()
+        .function(query("trips:search", [], null()))
+        .json()
+        .replacen("\"convex/trips.ts\"", &format!("{:?}", format!("convex/trips.ts{injection}")), 1)
+        .replacen(
+            "\"exporterVersion\":\"",
+            &format!("\"exporterVersion\":\"{}", injection.replace('\n', "\\n")),
+            1,
+        )
+        .replacen("\"convexVersion\":\"", "\"convexVersion\":\"\\r", 1);
+
+    let module = generate(&json).module();
+
+    let lines: Vec<&str> = module.lines().collect();
+    let code = lines.iter().filter(|line| !line.trim_start().starts_with("//"));
+    assert!(code.clone().all(|line| !line.contains("injected")), "{module}");
+    assert!(module.contains("// pub fn injected() {}"), "{module}");
+    assert!(!module.contains('\r'), "a bare carriage return is not allowed in a comment");
 }

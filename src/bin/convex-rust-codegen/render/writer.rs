@@ -7,6 +7,20 @@ pub(super) struct Writer {
 
 const INDENT: &str = "    ";
 
+/// Replaces control characters, which a comment cannot hold (a bare carriage return is an error
+/// in a doc comment), with their `\u{…}` escapes.
+fn escape_controls(text: &str) -> String {
+    text.chars()
+        .map(|character| {
+            if character.is_control() {
+                character.escape_unicode().to_string()
+            } else {
+                character.to_string()
+            }
+        })
+        .collect()
+}
+
 impl Writer {
     pub(super) fn line(&mut self, text: &str) {
         if !text.is_empty() {
@@ -34,17 +48,44 @@ impl Writer {
         self.line(text);
     }
 
+    /// Writes `///` lines. Backend names inside the text cannot end the comment: a line break
+    /// continues it on another `///` line, and other control characters are escaped.
     pub(super) fn documentation(&mut self, lines: &[String]) {
-        for line in lines {
-            if line.is_empty() {
-                self.line("///");
+        self.comment("///", lines);
+    }
+
+    /// Writes comment lines with `marker` (`//`, `//!`, `///`), keeping all of `lines` inside
+    /// the comment as [`Writer::documentation`] does.
+    pub(super) fn comment(&mut self, marker: &str, lines: &[String]) {
+        for line in lines.iter().flat_map(|line| line.split('\n')) {
+            let text = escape_controls(line);
+            if text.is_empty() {
+                self.line(marker);
             } else {
-                self.line(&format!("/// {line}"));
+                self.line(&format!("{marker} {text}"));
             }
         }
     }
 
     pub(super) fn finish(self) -> String {
         self.output
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Writer;
+
+    #[test]
+    fn comments_keep_line_breaks_and_control_characters_inside_the_comment() {
+        let mut writer = Writer::default();
+        writer.documentation(&[
+            "The `a\npub fn injected() {}` field.".to_owned(),
+            "carriage\rreturn".to_owned(),
+        ]);
+        assert_eq!(
+            writer.finish(),
+            "/// The `a\n/// pub fn injected() {}` field.\n/// carriage\\u{d}return\n"
+        );
     }
 }

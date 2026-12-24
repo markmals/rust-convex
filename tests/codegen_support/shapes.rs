@@ -6,8 +6,21 @@ pub(crate) const TYPESCRIPT_VERSION: &str = "5.9.3";
 pub(crate) const SOURCE_HASH: &str =
     "5e3c0a9f1b7d2e4c6a8b0d2f4e6a8c0b1d3f5e7a9c1b3d5f7e9a1c3b5d7f9e1a";
 
+/// `text` as a JSON string literal.
 fn quote(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+    let mut quoted = String::from("\"");
+    for character in text.chars() {
+        match character {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            control if control.is_control() => {
+                quoted.push_str(&format!("\\u{:04x}", u32::from(control)));
+            }
+            other => quoted.push(other),
+        }
+    }
+    quoted.push('"');
+    quoted
 }
 
 fn kind(name: &str) -> String {

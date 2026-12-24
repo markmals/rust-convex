@@ -68,7 +68,7 @@ The generator reads the document strictly and reports every problem it finds bef
 - Tables have a nonempty unique `name` and a `document` shape. Each statically known document variant must be an object whose required `_id` field is that table's ID and whose required `_creationTime` field is a Float64, after resolving named references; `dynamic` documents are accepted.
 - Shapes use the kinds the format defines. Unions have at least one variant. Literals are strings, booleans, finite numbers, or a canonical `{"$integer": "<base64 of 8 little-endian bytes>"}` envelope. Record keys are strings, IDs, string literals, or unions of those.
 - Every `id` names a table in `tables` or `_storage`; every `ref` names an entry in `types`. Named types that refer to each other in a cycle are reported once per cycle: recursive shapes are unsupported.
-- Object fields have unique names.
+- Object fields have unique names that Convex accepts as field names: at most 1024 characters of printable ASCII, not beginning with `$`. String literal record keys follow the same rule. The library's codec refuses other keys in both directions, as the official JavaScript client does, so such a contract could never be called.
 
 Contract paths name declarations by backend name rather than array position: `functions[events:list].arguments[tripId]`, `functions[auth:signIn].result.variants[1][tokens]`, `tables[trips].document`, `types[tables/events]`, and `modules[admin/users]` for a module namespace. `\` and `]` inside a name are escaped with `\`. The same paths are the keys of `[names]`.
 
@@ -86,7 +86,7 @@ The file begins with a comment recording the contract's exporter, Convex, and Ty
 
 Every generated struct or enum that has nested types gets a sibling module of the same name in snake_case for them: the nested types of `events::list::Output` are in `events::list::output`. A table, named type, or function result that does not need its own declaration is a type alias (`pub type Output = bool;`).
 
-Each request struct has public fields, one per argument, so it is constructed with a struct literal: a missing argument is a compile error. It implements `rust_convex::Request` with the exact function path and its `Output`, and exactly one of `QueryRequest`, `MutationRequest`, or `ActionRequest`.
+Each request struct has public fields, one per argument, so it is constructed with a struct literal: a missing argument is a compile error. A function without arguments is a unit struct, used as `&auth::IsAuthenticated`. Each request implements `rust_convex::Request` with the exact function path and its `Output`, and exactly one of `QueryRequest`, `MutationRequest`, or `ActionRequest`.
 
 ### Types
 

@@ -4,7 +4,7 @@
 //! JSON numbers are Float64. Three single-member envelope objects carry what JSON cannot:
 //! `$integer` (Int64), `$float` (NaN, the infinities, and negative zero), and `$bytes`, each
 //! holding canonical, padded base64; Int64 and Float64 envelopes hold 8 little-endian bytes. Every
-//! other object key beginning with `$` is reserved.
+//! other object key must be a Convex field name (see [`KeyProblem`]), in both directions.
 
 use std::collections::BTreeMap;
 use std::fmt::{self, Write};
@@ -13,7 +13,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 
-use crate::error::{DecodeError, EncodeError, PathSegment};
+use crate::error::{DecodeError, EncodeError, KeyProblem, PathSegment};
 use crate::value::Value;
 
 pub(crate) fn parse(json: &str) -> Result<Value, DecodeError> {
@@ -133,10 +133,20 @@ fn interpret_object(mut fields: BTreeMap<String, Value>) -> Result<Value, String
             }
         }
     }
-    match fields.keys().find(|key| key.starts_with('$')) {
-        Some(key) => Err(format!("object key `{key}` is not a Convex envelope and is reserved")),
-        None => Ok(Value::Object(fields)),
+    for key in fields.keys() {
+        if let Some(problem) = KeyProblem::of(key) {
+            return Err(match problem {
+                KeyProblem::ReservedPrefix => {
+                    format!("object key {key:?} is not a Convex envelope and is reserved")
+                }
+                KeyProblem::TooLong => format!("an object key {}", problem.describe()),
+                KeyProblem::InvalidCharacter => {
+                    format!("object key {key:?} {}", problem.describe())
+                }
+            });
+        }
     }
+    Ok(Value::Object(fields))
 }
 
 fn decode_integer(value: &Value) -> Result<Value, String> {
@@ -203,8 +213,8 @@ fn write_array(elements: &[Value], output: &mut String) -> Result<(), EncodeErro
 fn write_object(fields: &BTreeMap<String, Value>, output: &mut String) -> Result<(), EncodeError> {
     output.push('{');
     for (position, (key, value)) in fields.iter().enumerate() {
-        if key.starts_with('$') {
-            return Err(EncodeError::reserved_key(key));
+        if let Some(problem) = KeyProblem::of(key) {
+            return Err(EncodeError::invalid_key(key, problem));
         }
         if position > 0 {
             output.push(',');

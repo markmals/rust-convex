@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::diagnostic::{Code, Diagnostic};
 use super::path::ContractPath;
-use super::{Function, Literal, ObjectShape, Shape, SourceLocation, Table};
+use super::{Function, Literal, ObjectShape, Shape, SourceLocation, Table, field_name_problem};
 
 mod cycles;
 mod documents;
@@ -103,8 +103,7 @@ impl<'a> Validator<'a> {
                 self.check_shape(key, &path.member("key"), references);
                 self.check_shape(value, &path.member("value"), references);
                 if !is_valid_record_key(key, self.types, &mut BTreeSet::new()) {
-                    let message =
-                        "Record keys must be a string, ID, string literal, or a union of those.";
+                    let message = "Record keys must be a string, ID, string literal Convex accepts as a field name, or a union of those.";
                     self.report(Code::InvalidRecordKey, message, path.member("key"));
                 }
             }
@@ -176,7 +175,8 @@ fn is_valid_record_key<'a>(
     visited: &mut BTreeSet<&'a str>,
 ) -> bool {
     match shape {
-        Shape::String | Shape::Id { .. } | Shape::Literal(Literal::String(_)) => true,
+        Shape::String | Shape::Id { .. } => true,
+        Shape::Literal(Literal::String(key)) => field_name_problem(key).is_none(),
         Shape::Union { variants } => {
             variants.iter().all(|variant| is_valid_record_key(variant, types, visited))
         }

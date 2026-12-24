@@ -4,7 +4,7 @@ use base64::engine::general_purpose::STANDARD;
 use super::Reader;
 use crate::contract::diagnostic::Code;
 use crate::contract::path::ContractPath;
-use crate::contract::{FieldShape, Int64Semantic, Literal, ObjectShape, Shape};
+use crate::contract::{FieldShape, Int64Semantic, Literal, ObjectShape, Shape, field_name_problem};
 use crate::json::JsonValue;
 
 const INT64_SEMANTICS: &[(&str, Int64Semantic)] =
@@ -192,10 +192,16 @@ impl Reader {
             None => None,
         };
         let shape = members.get("type").and_then(|shape| self.read_shape(shape, &path));
-        if name.is_none() {
+        let Some(name) = name else {
             self.report(Code::InvalidValue, "Expected the field `name` to be a string.", path);
+            return None;
+        };
+        if let Some(problem) = field_name_problem(name) {
+            let message = format!("The field name is not one Convex accepts: {problem}.");
+            self.report(Code::InvalidValue, message, path);
+            return None;
         }
-        Some(FieldShape { name: name?.to_owned(), shape: shape?, optional: optional? })
+        Some(FieldShape { name: name.to_owned(), shape: shape?, optional: optional? })
     }
 
     fn read_literal(&mut self, node: &JsonValue, path: &ContractPath) -> Option<Literal> {

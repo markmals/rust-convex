@@ -97,6 +97,24 @@ impl fmt::Display for SourceLocation {
     }
 }
 
+/// Why Convex would reject `name` as an object field name, if it would.
+///
+/// These are the rules the official JavaScript client applies to every object key: no leading
+/// `$`, which marks envelopes; printable ASCII only; at most 1024 characters. The library's codec
+/// enforces the same rules, so a contract field outside them could never be sent or received.
+pub(crate) fn field_name_problem(name: &str) -> Option<&'static str> {
+    const MAX_LENGTH: usize = 1024;
+    if name.starts_with('$') {
+        Some("it begins with `$`, which Convex reserves")
+    } else if !name.bytes().all(|byte| (0x20..0x7f).contains(&byte)) {
+        Some("it contains a character other than printable ASCII")
+    } else if name.len() > MAX_LENGTH {
+        Some("it is longer than 1024 characters")
+    } else {
+        None
+    }
+}
+
 /// A backend table.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Table {

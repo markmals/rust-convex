@@ -75,8 +75,9 @@ impl Value {
     /// # Errors
     ///
     /// Returns a [`DecodeError`] for invalid JSON, a duplicate object key, any other object key
-    /// beginning with `$`, an envelope with the wrong length or non-canonical base64, or a
-    /// `$float` envelope holding a value that JSON numbers can express.
+    /// that is not a Convex field name (one beginning with `$`, containing a character other than
+    /// printable ASCII, or longer than 1024 characters), an envelope with the wrong length or
+    /// non-canonical base64, or a `$float` envelope holding a value that JSON numbers can express.
     pub fn from_json(json: &str) -> Result<Value, DecodeError> {
         crate::json::parse(json)
     }
@@ -88,8 +89,9 @@ impl Value {
     ///
     /// # Errors
     ///
-    /// Returns an [`EncodeError`] when an object key begins with `$`, which Convex would read as
-    /// an envelope.
+    /// Returns an [`EncodeError`] when an object key is not a Convex field name: it begins with
+    /// `$`, which Convex would read as an envelope, contains a character other than printable
+    /// ASCII, or is longer than 1024 characters.
     pub fn to_json(&self) -> Result<String, EncodeError> {
         crate::json::write(self)
     }

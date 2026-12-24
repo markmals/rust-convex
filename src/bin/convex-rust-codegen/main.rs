@@ -120,7 +120,7 @@ fn generate(contract: &[u8], names: BTreeMap<String, String>) -> Result<String, 
     Ok(render::render(&module))
 }
 
-/// Compiler-style `<file>: error: <diagnostic>` lines.
+/// Compiler-style `<file>: error: <diagnostic>` lines, one per diagnostic.
 fn report(files: &Files, diagnostics: &[Diagnostic]) -> String {
     diagnostics
         .iter()
@@ -134,10 +134,24 @@ fn report(files: &Files, diagnostics: &[Diagnostic]) -> String {
             let prefix = file
                 .map(|file| file.display().to_string())
                 .unwrap_or_else(|| "convex-rust-codegen".to_owned());
-            format!("{prefix}: error: {diagnostic}")
+            format!("{prefix}: error: {}", single_line(&diagnostic.to_string()))
         })
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// `text` with control characters escaped, so a backend name holding a line break cannot split
+/// one diagnostic across lines.
+fn single_line(text: &str) -> String {
+    text.chars()
+        .map(|character| {
+            if character.is_control() {
+                character.escape_debug().to_string()
+            } else {
+                character.to_string()
+            }
+        })
+        .collect()
 }
 
 fn file_error(path: &Path, message: &str) -> String {
