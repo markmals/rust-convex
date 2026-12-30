@@ -1,6 +1,6 @@
 # rust-convex
 
-`rust-convex` gives Rust applications and command-line tools a compiler-checked contract with a Convex backend. `convex-rust-codegen` turns the backend's `convex-contract.json`, the format version 1 contract that [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter) writes and [swift-convex](https://github.com/markmals/swift-convex) also reads, into a Rust module with one request type per public function. A small, stateless HTTP client calls them:
+`rust-convex` gives Rust applications and command-line tools a compiler-checked contract with a Convex backend. `convex-rust-codegen` turns the backend's `convex-contract.json`, the format version 1 contract that [convex-contract-exporter](https://github.com/proj-theseus/convex-contract-exporter) writes and [swift-convex](https://github.com/proj-theseus/swift-convex) also reads, into a Rust module with one request type per public function. A small, stateless HTTP client calls them:
 
 ```rust,ignore
 use std::time::Duration;

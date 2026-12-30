@@ -7,7 +7,7 @@
 //!   ([`QueryRequest`], [`MutationRequest`], [`ActionRequest`]), and a stateless HTTP
 //!   [`Client`] for Convex's query, mutation, and action endpoints.
 //! - **`convex-rust-codegen`**, built with the `codegen` feature: reads the `convex-contract.json`
-//!   that [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter) writes
+//!   that [convex-contract-exporter](https://github.com/proj-theseus/convex-contract-exporter) writes
 //!   from a backend, and writes one Rust module with a request struct per public function and a
 //!   type per argument, result, and table document.
 //!

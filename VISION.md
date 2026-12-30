@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 ## Introduction
 
-Rust Convex gives Rust applications and command-line tools a compiler-checked contract with their Convex backend. Developers call backend functions, supply arguments, and consume results through Rust types derived from the backend, without maintaining a parallel set of string paths, argument maps, and handwritten response types. It is the Rust counterpart of [Swift Convex](https://github.com/markmals/swift-convex) and consumes the same runtime-neutral contract that [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter) derives from the backend's TypeScript.
+Rust Convex gives Rust applications and command-line tools a compiler-checked contract with their Convex backend. Developers call backend functions, supply arguments, and consume results through Rust types derived from the backend, without maintaining a parallel set of string paths, argument maps, and handwritten response types. It is the Rust counterpart of [Swift Convex](https://github.com/proj-theseus/swift-convex) and consumes the same runtime-neutral contract that [convex-contract-exporter](https://github.com/proj-theseus/convex-contract-exporter) derives from the backend's TypeScript.
 
 Its first consumer is Field Guide's agent-first command-line interface, which needs fast, one-shot, typed calls from short-lived processes rather than a long-lived synchronizing connection.
 
