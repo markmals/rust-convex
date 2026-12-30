@@ -5,7 +5,7 @@ title: Generating Rust from a Convex Contract
 
 # Generating Rust from a Convex Contract
 
-`convex-rust-codegen` reads a format version 1 `convex-contract.json`, the runtime-neutral contract that [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter) writes from a Convex backend's TypeScript, and writes one Rust module. The format itself is specified in swift-convex's [contract format guide](https://github.com/markmals/swift-convex/blob/main/guides/contract-format.md); this guide states how the Rust generator reads it, what Rust it produces, and which shapes it refuses. The generated code uses this crate's API, documented on its rustdoc pages.
+`convex-rust-codegen` reads a format version 1 `convex-contract.json`, the runtime-neutral contract that [convex-contract-exporter](https://github.com/proj-theseus/convex-contract-exporter) writes from a Convex backend's TypeScript, and writes one Rust module. The format itself is specified in swift-convex's [contract format guide](https://github.com/proj-theseus/swift-convex/blob/main/guides/contract-format.md); this guide states how the Rust generator reads it, what Rust it produces, and which shapes it refuses. The generated code uses this crate's API, documented on its rustdoc pages.
 
 ## Running the generator
 

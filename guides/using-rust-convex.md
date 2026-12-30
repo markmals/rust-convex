@@ -25,7 +25,7 @@ The client is asynchronous and runs on Tokio. It speaks HTTPS through rustls, so
 
 ## Generate the module
 
-Export the contract in the backend repository with [convex-contract-exporter](https://github.com/markmals/convex-contract-exporter), then add `convex-rust.toml` to the Rust crate:
+Export the contract in the backend repository with [convex-contract-exporter](https://github.com/proj-theseus/convex-contract-exporter), then add `convex-rust.toml` to the Rust crate:
 
 ```toml
 contract = "../contracts/convex-contract.json"
